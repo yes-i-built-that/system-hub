@@ -119,6 +119,22 @@
         </label>
         <p class="hint muted">Only for things that last more than one day, like a trip.</p>
 
+        <!-- ===== Repeating =====
+             A repeating event is saved once; calendar.js works out the days. -->
+        <label>
+          Repeats
+          <!-- Options come from REPEATS in calendar.js. -->
+          <select name="repeat"></select>
+        </label>
+        <!-- Hidden while "Doesn't repeat" is picked. -->
+        <div id="repeat-until-field" hidden>
+          <label>
+            Repeat until (optional)
+            <input type="date" name="repeatUntil">
+          </label>
+          <p class="hint muted">Leave empty to keep repeating. Changes here apply to every repeat. To skip one day, open that day's event and tap "Cancel this one".</p>
+        </div>
+
         <label>
           Where (optional)
           <input type="text" name="location">

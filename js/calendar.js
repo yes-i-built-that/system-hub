@@ -21,9 +21,22 @@
       members:     ["member id", …],  who it's for (can be empty)
       sensoryPrep: "Headphones, water",
       notes:       "",
+      repeat:      "weekly",          one of the ids in REPEATS below ("none" = once)
+      repeatUntil: "2027-06-30",      last day it can repeat ("" = keeps going)
+      cancelledDates: ["2027-01-04"], days this event (or one repeat of it) is cancelled
       created:     1766340000000,     timestamps, like the Library uses
       updated:     1766340000000
     }
+
+  ===== Repeating events =====
+  A weekly therapy session is saved ONCE, not once per week. When the page
+  draws a day, it asks "does this event land on this day?" (see
+  occurrenceOn below). Each time a repeating event lands on a day is called
+  an "occurrence". Cancelling one occurrence just adds its date to
+  cancelledDates, so the rest of the series is untouched.
+
+  Events saved before repeats existed have no repeat or cancelledDates
+  fields. The code treats a missing field as "none" / [] so they still work.
 
   ===== Why dates are saved as text =====
   JavaScript's Date mixes in time zones, so "midnight on the 21st" can turn
@@ -37,6 +50,19 @@ const STORE = "events";
 // The event types, the same as the Notion hub's Calendar "Type" options.
 // To add one, add a line. "Other" is the default for new events.
 const TYPES = ["School", "Appointment", "Social", "Spiritual", "Hobby", "Rest day", "Other"];
+
+// How an event can repeat. id is what's saved; label is what people see.
+const REPEATS = [
+  { id: "none", label: "Doesn't repeat" },
+  { id: "daily", label: "Every day" },
+  { id: "weekly", label: "Every week" },
+  { id: "fortnightly", label: "Every 2 weeks" },
+  { id: "monthly", label: "Every month (same date)" },
+  { id: "yearly", label: "Every year" },
+];
+
+// How far ahead "Coming up" looks for repeats, in days.
+const LOOK_AHEAD_DAYS = 400;
 
 // Which day the week starts on in the month grid: 0 = Sunday, 1 = Monday.
 const WEEK_STARTS_ON = 0;
@@ -65,6 +91,7 @@ const cancelButton = document.getElementById("cancel-button");
 const timeFields = document.getElementById("time-fields");
 const memberBoxes = document.getElementById("member-boxes");
 const noMembers = document.getElementById("no-members");
+const repeatUntilField = document.getElementById("repeat-until-field");
 
 // Things the page remembers while it's open.
 let members = [];               // everyone, for names and colours
@@ -110,17 +137,76 @@ function niceTime(time) {
   return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
-// Does this event happen on this day? True for its first day, its last day
-// and every day in between. (Text comparison works, see the top of the file.)
-function happensOn(event, key) {
-  const last = event.endDate || event.date;
-  return event.date <= key && key <= last;
+// How many days from one day to another: daysBetween("2026-12-21", "2026-12-28") is 7.
+// Date.UTC counts in UTC, where every day is exactly 24 hours long. (In
+// local time, the day the clocks change is 23 or 25 hours, which would
+// throw the sum off.) 86400000 is the number of milliseconds in a day.
+function daysBetween(fromKey, toKey) {
+  const [y1, m1, d1] = fromKey.split("-").map(Number);
+  const [y2, m2, d2] = toKey.split("-").map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
 }
 
-// Sort events within one day: all-day ones first, then by start time.
+// The day a number of days after (or before, if negative) another day.
+// JavaScript sorts out month and year ends for us: 31 Dec + 1 = 1 Jan.
+function addDays(key, days) {
+  const date = keyToDate(key);
+  return dateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days));
+}
+
+// Does a (repeat of) this event START on this day?
+function startsOn(event, key) {
+  if (key < event.date) return false;                        // before it begins
+  const repeat = event.repeat || "none";
+  if (repeat === "none") return key === event.date;
+  if (event.repeatUntil && key > event.repeatUntil) return false; // after it stops
+
+  const days = daysBetween(event.date, key);
+  // % gives the remainder after dividing: 14 % 7 is 0, so 14 days later is
+  // the same weekday. That's how "every week" is worked out.
+  if (repeat === "daily") return true;
+  if (repeat === "weekly") return days % 7 === 0;
+  if (repeat === "fortnightly") return days % 14 === 0;
+  // The text "2026-12-21" has the day at positions 8-9 and the month at 5-6,
+  // so slice() can pick them out. A monthly event on the 31st skips months
+  // without a 31st, the same as most phone calendars.
+  if (repeat === "monthly") return key.slice(8) === event.date.slice(8);
+  if (repeat === "yearly") return key.slice(5) === event.date.slice(5);
+  return false;
+}
+
+// Does this event happen on this day? If it does, give back the day that
+// occurrence STARTED (for a multi-day event, that can be a day or two
+// earlier). If it doesn't, give back null (nothing).
+function occurrenceOn(event, key) {
+  // How many extra days each occurrence lasts: 0 for a normal one-day event.
+  const extraDays = event.endDate ? daysBetween(event.date, event.endDate) : 0;
+  for (let back = 0; back <= extraDays; back++) {
+    const start = addDays(key, -back);
+    if (startsOn(event, start)) return start;
+  }
+  return null;
+}
+
+// Everything happening on one day, as "occurrences": { event, start }.
+// start is the day this occurrence began; it's what cancelling remembers.
+function occurrencesOn(eventList, key) {
+  const found = [];
+  for (const event of eventList) {
+    const start = occurrenceOn(event, key);
+    if (start) found.push({ event: event, start: start });
+  }
+  return found.sort(byTime);
+}
+
+function isCancelled(occurrence) {
+  return (occurrence.event.cancelledDates || []).includes(occurrence.start);
+}
+
+// Sort occurrences within one day: all-day ones first, then by start time.
 function byTime(a, b) {
-  if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
-  return (a.time || "").localeCompare(b.time || "");
+  if (a.event.allDay !== b.event.allDay) return a.event.allDay ? -1 : 1;
+  return (a.event.time || "").localeCompare(b.event.time || "");
 }
 
 // ---- Members and "Who's here?" ----
@@ -231,7 +317,7 @@ function renderMonth(visible) {
 
   for (let day = 1; day <= daysInMonth; day++) {
     const key = dateKey(new Date(year, month, day));
-    const onThisDay = visible.filter(function (e) { return happensOn(e, key); }).sort(byTime);
+    const onThisDay = occurrencesOn(visible, key);
 
     const button = document.createElement("button");
     button.type = "button";
@@ -247,13 +333,20 @@ function renderMonth(visible) {
     number.textContent = day;
     button.appendChild(number);
 
-    // Up to three coloured dots for the day's events.
+    // Up to three coloured dots for the day's events. A cancelled one is
+    // just a ring (an outline), so you can see it's not happening.
     const dots = document.createElement("span");
     dots.className = "dots";
-    for (const event of onThisDay.slice(0, 3)) {
+    for (const occurrence of onThisDay.slice(0, 3)) {
       const dot = document.createElement("span");
       dot.className = "dot";
-      dot.style.background = eventColour(event);
+      const colour = eventColour(occurrence.event);
+      if (isCancelled(occurrence)) {
+        dot.classList.add("dot-cancelled");
+        dot.style.borderColor = colour;
+      } else {
+        dot.style.background = colour;
+      }
       dots.appendChild(dot);
     }
     button.appendChild(dots);
@@ -280,21 +373,35 @@ function eventColour(event) {
 
 function renderDay(visible) {
   dayTitle.textContent = longDate(pickedDay);
-  const onThisDay = visible.filter(function (e) { return happensOn(e, pickedDay); }).sort(byTime);
+  const onThisDay = occurrencesOn(visible, pickedDay);
   dayList.innerHTML = "";
-  for (const event of onThisDay) dayList.appendChild(buildEventItem(event, false));
+  for (const occurrence of onThisDay) dayList.appendChild(buildEventItem(occurrence, false));
   dayEmpty.hidden = onThisDay.length > 0;
 }
 
-// The next few events that haven't finished yet, soonest first.
+// The next few events from today, soonest first. Repeating events can
+// land on any future day, so we walk forward one day at a time and collect
+// what happens on each, until we have enough (or have looked far enough).
+// An event already going on (e.g. a trip that started yesterday) counts too.
 function renderUpcoming(visible) {
   const today = dateKey(new Date());
-  const coming = visible
-    .filter(function (e) { return (e.endDate || e.date) >= today; })
-    .sort(function (a, b) { return a.date.localeCompare(b.date) || byTime(a, b); })
-    .slice(0, UPCOMING_COUNT);
+  const coming = [];
+  const seen = new Set(); // so a 3-day trip is listed once, not 3 times
+
+  for (let ahead = 0; ahead < LOOK_AHEAD_DAYS && coming.length < UPCOMING_COUNT; ahead++) {
+    const key = addDays(today, ahead);
+    for (const occurrence of occurrencesOn(visible, key)) {
+      const id = occurrence.event.id + "@" + occurrence.start;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      coming.push(occurrence);
+    }
+  }
+
   upcomingList.innerHTML = "";
-  for (const event of coming) upcomingList.appendChild(buildEventItem(event, true));
+  for (const occurrence of coming.slice(0, UPCOMING_COUNT)) {
+    upcomingList.appendChild(buildEventItem(occurrence, true));
+  }
   upcomingEmpty.hidden = coming.length > 0;
 }
 
@@ -304,24 +411,44 @@ function timeText(event) {
   return niceTime(event.time) + (event.endTime ? " – " + niceTime(event.endTime) : "");
 }
 
-// One event: a <details>, so only the time and title show until it's tapped.
-// showDate adds the date in front (for "Coming up").
-function buildEventItem(event, showDate) {
+// "Every week", "Every week until Wed, Jun 30", or "" if it doesn't repeat.
+function repeatText(event) {
+  const repeat = REPEATS.find(function (r) { return r.id === (event.repeat || "none"); });
+  if (!repeat || repeat.id === "none") return "";
+  return repeat.label + (event.repeatUntil ? " until " + shortDate(event.repeatUntil) : "");
+}
+
+// One occurrence of an event: a <details>, so only the time and title show
+// until it's tapped. showDate adds the date in front (for "Coming up").
+function buildEventItem(occurrence, showDate) {
+  const event = occurrence.event;
+  const cancelled = isCancelled(occurrence);
   const li = document.createElement("li");
 
   const details = document.createElement("details");
   details.className = "event";
+  if (cancelled) details.classList.add("cancelled");
   details.style.borderLeftColor = eventColour(event);
 
   const summary = document.createElement("summary");
   const when = document.createElement("span");
   when.className = "event-when";
   let whenText = timeText(event);
-  if (showDate) whenText = shortDate(event.date) + " · " + whenText;
+  if (showDate) whenText = shortDate(occurrence.start) + " · " + whenText;
   when.textContent = whenText;
   const title = document.createElement("span");
+  title.className = "event-title";
   title.textContent = event.title; // textContent: typed text stays text
   summary.append(when, title);
+  if (event.repeat && event.repeat !== "none") {
+    // ↻ is a "repeat" symbol. aria-label lets screen readers say it in words.
+    const icon = document.createElement("span");
+    icon.className = "repeat-icon";
+    icon.textContent = "↻";
+    icon.setAttribute("aria-label", "repeats");
+    summary.appendChild(icon);
+  }
+  if (cancelled) summary.appendChild(makeTag("Cancelled"));
   details.appendChild(summary);
 
   // Tags: the type, "Collective", and each member's name.
@@ -339,29 +466,64 @@ function buildEventItem(event, showDate) {
   details.appendChild(tags);
 
   if (event.endDate && event.endDate !== event.date) {
-    addLine(details, "Dates", shortDate(event.date) + " to " + shortDate(event.endDate));
+    // For a repeating multi-day event, show this occurrence's own dates.
+    const last = addDays(occurrence.start, daysBetween(event.date, event.endDate));
+    addLine(details, "Dates", shortDate(occurrence.start) + " to " + shortDate(last));
   }
+  addLine(details, "Repeats", repeatText(event));
   addLine(details, "Where", event.location);
   addLine(details, "Sensory prep", event.sensoryPrep);
   addLine(details, "Notes", event.notes);
 
+  const repeating = event.repeat && event.repeat !== "none";
   const buttons = document.createElement("div");
   buttons.className = "button-row";
+
+  // Cancel (or un-cancel) just this occurrence. For a one-off event that's
+  // the whole event; for a repeating one, only this day's session.
+  const cancelOneButton = document.createElement("button");
+  cancelOneButton.type = "button";
+  cancelOneButton.className = "secondary";
+  if (cancelled) {
+    cancelOneButton.textContent = "It's back on";
+  } else {
+    cancelOneButton.textContent = repeating ? "Cancel this one" : "Mark cancelled";
+  }
+  cancelOneButton.addEventListener("click", function () { toggleCancelled(occurrence); });
+
   const editButton = document.createElement("button");
   editButton.type = "button";
   editButton.className = "secondary";
-  editButton.textContent = "Edit";
+  editButton.textContent = repeating ? "Edit all repeats" : "Edit";
   editButton.addEventListener("click", function () { startEditing(event); });
+
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
   deleteButton.className = "danger";
-  deleteButton.textContent = "Delete";
+  deleteButton.textContent = repeating ? "Delete all repeats" : "Delete";
   deleteButton.addEventListener("click", function () { deleteEvent(event); });
-  buttons.append(editButton, deleteButton);
+
+  buttons.append(cancelOneButton, editButton, deleteButton);
   details.appendChild(buttons);
 
   li.appendChild(details);
   return li;
+}
+
+// Add this occurrence's day to cancelledDates, or take it off again.
+async function toggleCancelled(occurrence) {
+  const event = occurrence.event;
+  const dates = (event.cancelledDates || []).slice(); // slice() makes a copy
+  const index = dates.indexOf(occurrence.start);
+  if (index === -1) {
+    dates.push(occurrence.start);
+  } else {
+    dates.splice(index, 1); // splice(index, 1) removes 1 item at that spot
+  }
+  event.cancelledDates = dates;
+  event.updated = Date.now();
+  await HubDB.put(STORE, event);
+  await loadEvents();
 }
 
 function makeTag(text) {
@@ -407,6 +569,12 @@ function updateTimeFields() {
 }
 form.elements.allDay.addEventListener("change", updateTimeFields);
 
+// Show "Repeat until" only when the event repeats.
+function updateRepeatFields() {
+  repeatUntilField.hidden = form.elements.repeat.value === "none";
+}
+form.elements.repeat.addEventListener("change", updateRepeatFields);
+
 form.addEventListener("submit", async function (event) {
   event.preventDefault(); // don't reload the page
 
@@ -419,6 +587,10 @@ form.addEventListener("submit", async function (event) {
   let endDate = data.get("endDate");
   // A "last day" before (or the same as) the first day makes no sense, so drop it.
   if (endDate <= date) endDate = "";
+  const repeat = data.get("repeat");
+  let repeatUntil = repeat === "none" ? "" : data.get("repeatUntil");
+  // Same idea: a "repeat until" before the first day is dropped.
+  if (repeatUntil && repeatUntil < date) repeatUntil = "";
 
   // Keep any fused members who were already on this event (they have no
   // tick box, so FormData wouldn't include them).
@@ -428,7 +600,7 @@ form.addEventListener("submit", async function (event) {
     return member && member.status === "Fused";
   }) : [];
 
-  await HubDB.put(STORE, {
+  const saved = {
     id: id || crypto.randomUUID(),
     title: data.get("title").trim(),
     type: data.get("type"),
@@ -442,13 +614,21 @@ form.addEventListener("submit", async function (event) {
     members: ticked.concat(keptFused),
     sensoryPrep: data.get("sensoryPrep").trim(),
     notes: data.get("notes").trim(),
+    repeat: repeat,
+    repeatUntil: repeatUntil,
+    // Editing keeps the cancelled days; "It's back on" is how to undo one.
+    cancelledDates: old ? (old.cancelledDates || []) : [],
     created: old ? old.created : now,
     updated: now,
-  });
+  };
+  await HubDB.put(STORE, saved);
 
-  // Jump to the event's day, so you can see it was saved.
-  pickedDay = date;
-  shownMonth = firstOfMonth(keyToDate(date));
+  // Stay on the picked day if the event is on it (handy after editing a
+  // repeat). Otherwise jump to the event's first day, to show it was saved.
+  if (!occurrenceOn(saved, pickedDay)) {
+    pickedDay = date;
+    shownMonth = firstOfMonth(keyToDate(date));
+  }
   resetForm();
   await loadEvents();
 });
@@ -469,7 +649,10 @@ function startEditing(event) {
   }
   form.elements.sensoryPrep.value = event.sensoryPrep;
   form.elements.notes.value = event.notes;
+  form.elements.repeat.value = event.repeat || "none";
+  form.elements.repeatUntil.value = event.repeatUntil || "";
   updateTimeFields();
+  updateRepeatFields();
 
   formTitle.textContent = "Edit \"" + event.title + "\"";
   saveButton.textContent = "Save changes";
@@ -488,7 +671,9 @@ function resetForm() {
   for (const box of memberBoxes.querySelectorAll("input")) {
     box.checked = box.value === here;
   }
+  form.elements.repeat.value = "none";
   updateTimeFields();
+  updateRepeatFields();
   formTitle.textContent = "Add an event";
   saveButton.textContent = "Add event";
   cancelButton.hidden = true;
@@ -514,7 +699,13 @@ formBox.addEventListener("toggle", function () {
 
 // ---- 4. Deleting ----
 async function deleteEvent(event) {
-  const sure = confirm("Delete \"" + event.title + "\"? This can't be undone.");
+  // A repeating event is one record, so deleting it removes every repeat.
+  // Say so, and point to "Cancel this one" for a single day.
+  const repeating = event.repeat && event.repeat !== "none";
+  const message = repeating
+    ? "Delete \"" + event.title + "\" and ALL its repeats? This can't be undone.\n\nTo skip just one day, use \"Cancel this one\" instead."
+    : "Delete \"" + event.title + "\"? This can't be undone.";
+  const sure = confirm(message);
   if (!sure) return;
   await HubDB.remove(STORE, event.id);
   if (form.elements.id.value === event.id) resetForm();
@@ -534,6 +725,8 @@ async function start() {
 
   const typeSelect = form.elements.type;
   for (const type of TYPES) typeSelect.appendChild(makeOption(type, type));
+  const repeatSelect = form.elements.repeat;
+  for (const repeat of REPEATS) repeatSelect.appendChild(makeOption(repeat.id, repeat.label));
 
   fillWhoseSelect();
   buildMemberBoxes();
