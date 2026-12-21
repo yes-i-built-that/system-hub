@@ -62,6 +62,8 @@ const list = document.getElementById("member-list");
 const fusedSection = document.getElementById("fused-section");
 const fusedList = document.getElementById("fused-list");
 const emptyMessage = document.getElementById("empty-message");
+// The folding "Add a member" panel that holds the form.
+const memberPanel = document.getElementById("member-panel");
 
 // ---- The role picker ----
 // "Variables" that remember things while the page is open:
@@ -221,6 +223,8 @@ async function renderMembers() {
   list.innerHTML = "";
   fusedList.innerHTML = "";
   emptyMessage.hidden = others.length > 0;
+  // Nobody here yet? Open the "Add a member" panel so it's easy to find.
+  if (members.length === 0) memberPanel.open = true;
   fusedSection.hidden = fused.length === 0;
 
   for (const member of others) {
@@ -584,10 +588,10 @@ function startEditing(member) {
 
   formTitle.textContent = "Edit " + member.name;
   saveButton.textContent = "Save changes";
-  cancelButton.hidden = false;
 
-  // Scroll up to the form, since the list may be long.
-  form.scrollIntoView({ behavior: "smooth" });
+  // Unfold the panel and scroll down to it, since it's below the list.
+  memberPanel.open = true;
+  memberPanel.scrollIntoView({ behavior: "smooth" });
 }
 
 // Put the form back to "add" mode.
@@ -602,7 +606,8 @@ function resetForm() {
   for (const section of form.querySelectorAll("details")) section.open = false;
   formTitle.textContent = "Add a member";
   saveButton.textContent = "Add member";
-  cancelButton.hidden = true;
+  // Fold the panel away again.
+  memberPanel.open = false;
 }
 
 cancelButton.addEventListener("click", resetForm);

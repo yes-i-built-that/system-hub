@@ -498,6 +498,15 @@ New things this step teaches:
 - **One function for many buttons.** `makeChip()` builds every tab button on
   the page; the two rows just give it different labels and click actions.
 
+## "Add a member" tucked below the list
+
+New members don't come along often, so the form now sits *below* the
+members list, folded inside a `<details>` called "Add a member" (the same
+pattern as "Add an item" on the other pages). It opens by itself when
+there are no members yet and when you tap **Edit** on someone, and folds
+away again after Save or Cancel. In `js/members.js` that's just
+`memberPanel.open = true` or `false`.
+
 ## Member media (photos, videos, audio)
 
 Every member card has a **Media** section. Tap it, then "Add photos,
