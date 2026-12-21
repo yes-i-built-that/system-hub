@@ -63,3 +63,12 @@ input[type="date"], input[type="time"] {
 .event-when { font-weight: normal; color: var(--muted); font-size: 0.9rem; }
 .event-line { margin: 0.3rem 0; overflow-wrap: anywhere; }
 .event button { min-height: 36px; font-size: 0.9rem; }
+
+/* ===== Repeating and cancelled events ===== */
+.repeat-icon { color: var(--muted); font-weight: normal; }
+/* A cancelled event: faded, with its title crossed out. */
+.event.cancelled { opacity: 0.7; }
+.event.cancelled .event-title { text-decoration: line-through; }
+.event summary .tag { font-weight: normal; }
+/* A cancelled event's dot in the month: an empty ring instead of a filled dot. */
+.dot.dot-cancelled { background: transparent; border: 1.5px solid; }

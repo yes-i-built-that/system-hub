@@ -410,6 +410,34 @@ New things this step teaches:
 - **A sixth database version.** `DB_VERSION` went to 6 to add the `events`
   store. Everything saved before (members, Library, lists, closet, support plans) is kept.
 
+### Repeating and cancelled events
+
+**Repeats** in the event form can be every day, every week, every 2 weeks,
+every month (same date) or every year, with an optional **Repeat until**
+day. Weekly therapy is added once and shows up every week, marked with ↻.
+
+To skip one session, tap that day's event and **Cancel this one**. It stays
+on the calendar crossed out (an empty ring in the month view) so everyone
+can see it's off, and **It's back on** undoes it. A one-off event has
+**Mark cancelled** instead. **Edit all repeats** and **Delete all repeats**
+change or remove the whole series.
+
+New things this step teaches:
+
+- **Working days out instead of saving them.** A repeating event is saved
+  once. `startsOn()` checks whether a day fits the pattern: for "every week",
+  the number of days since the first one divides by 7 with nothing left over
+  (`days % 7 === 0`). Each time it lands on a day is an *occurrence*:
+  `{ event, start }`.
+- **Counting days safely.** `daysBetween()` uses `Date.UTC`, where every
+  day is exactly 24 hours, so the day the clocks change doesn't throw it off.
+- **Cancelling without deleting.** Cancelled days are a list of dates on
+  the event (`cancelledDates`), so one session can be skipped and brought
+  back without touching the others.
+- **Old records keep working.** Events saved before repeats existed have no
+  `repeat` field; the code treats a missing one as "doesn't repeat", so no
+  database version change was needed.
+
 ## The Inventory
 
 Home → Inventory. This is for the things we own: comfort items, SSD gear,
@@ -476,4 +504,4 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Calendar ideas for later: repeating events (every Tuesday), reminders
+- Calendar ideas for later: reminders, editing just one repeat
