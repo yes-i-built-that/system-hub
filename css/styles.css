@@ -395,3 +395,80 @@ input[type="number"] {
 .counter { display: flex; align-items: center; gap: 0.4rem; margin-right: auto; }
 .counter button { min-width: 40px; font-size: 1.1rem; }
 .count { min-width: 1.5rem; text-align: center; font-weight: 600; }
+
+/* ===== Member media (photos, videos, audio) ===== */
+.member-media > button { margin-top: 0.5rem; }
+/* A grid of square previews: as many 5rem columns as fit. */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.media-thumb {
+  position: relative;          /* so the ▶ badge can sit on top */
+  aspect-ratio: 1;             /* always square */
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--muted);
+}
+.media-thumb img, .media-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;           /* fill the square, cropping the edges */
+  display: block;
+}
+.media-thumb-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: var(--text);
+}
+.media-badge {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.media-thumb video + .media-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-shadow: 0 0 6px black;
+}
+.media-thumb-name {
+  font-size: 0.75rem;
+  padding: 0 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* The pop-up viewer */
+.media-viewer {
+  width: min(40rem, 94vw);
+  max-height: 92vh;
+  padding: 1rem;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+}
+/* ::backdrop is the dimmed page behind an open <dialog>. */
+.media-viewer::backdrop { background: rgba(0, 0, 0, 0.7); }
+.media-view-box img, .media-view-box video {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+.media-view-box audio { width: 100%; }
+.media-viewer .muted { font-size: 0.85rem; word-break: break-word; }
