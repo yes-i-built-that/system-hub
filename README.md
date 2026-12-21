@@ -110,8 +110,8 @@ Three pieces turn a website into something that installs like an app (a
   you always get updates) and falls back to a saved copy when offline.
   `js/app.js` switches it on.
 
-The icons in `icons/` are drawn from `icons/logo.svg`, a dark "void" circle
-with a glowing ring. To change the logo, swap in new PNGs with the same file
+The icons in `icons/` are drawn from `icons/logo.svg`, a slightly uneven spiral
+that glows with soft light. To change the logo, swap in new PNGs with the same file
 names and sizes, then change `CACHE_NAME` in `service-worker.js` so phones
 fetch the new ones.
 
