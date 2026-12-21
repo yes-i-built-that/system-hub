@@ -302,3 +302,39 @@ input[type="search"] {
 /* The "Add a page" box: the title acts as the button to open it. */
 #form-box > summary { font-size: 1.15rem; }
 #form-box[open] > summary { margin-bottom: 0.5rem; }
+
+/* ===== Inventory page ===== */
+/* The number box looks like the other text boxes. */
+input[type="number"] {
+  display: block;
+  width: 6rem;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+/* A tick box with its words on the same line. */
+label.check { display: flex; align-items: center; gap: 0.5rem; font-weight: normal; min-height: 44px; margin: 0; }
+label.check input { width: 1.3rem; height: 1.3rem; }
+
+.inventory-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.inventory-item {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+.item-heading { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.item-name { margin: 0; font-size: 1.1rem; }
+.item-meta { margin: 0.15rem 0; font-size: 0.9rem; }
+.item-notes { margin: 0.3rem 0; }
+.repair-tag { border-color: var(--danger); color: var(--danger); }
+.inventory-item .button-row { margin-top: 0.5rem; align-items: center; }
+.inventory-item button { min-height: 36px; font-size: 0.9rem; }
+/* The − 3 + counter */
+.counter { display: flex; align-items: center; gap: 0.4rem; margin-right: auto; }
+.counter button { min-width: 40px; font-size: 1.1rem; }
+.count { min-width: 1.5rem; text-align: center; font-weight: 600; }
