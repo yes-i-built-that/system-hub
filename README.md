@@ -265,7 +265,7 @@ New things this step teaches:
 
 ## The Closet
 
-Home → Closet. Every piece of clothing (and dog gear!) gets a card with who
+Home → Closet. Every piece of clothing gets a card with who
 wears it, its colour, aesthetic, whether it's sensory-safe, its condition,
 where it's kept, notes, and an optional photo. The fields match the Closet
 database in the Notion hub.
@@ -276,8 +276,8 @@ database in the Notion hub.
 - **Finding things.** The top row of buttons is *whose*: **Everyone's**,
   **Shared**, or a member. Picking a member shows their clothes *and* the
   shared ones, since the question is usually "what can I wear?". The second
-  row is the category (Top, Bottom, Outerwear, Shoes, Accessory, Cosplay,
-  Dog gear). **Search** looks through every field, including names.
+  row is the category (Top, Bottom, Outerwear, Shoes, Accessory, Cosplay;
+  dog gear now lives in the Inventory as "Nonhuman gear"). **Search** looks through every field, including names.
 - **Aesthetic** works like Roles on the Members page: pick from Cozy,
   Cottagecore, Techwear, Alt, Kidcore, or add your own with "Custom…".
 - **Photos** can be taken with the camera or picked from the library.
@@ -416,11 +416,16 @@ Home → Inventory. This is for the things we own: comfort items, SSD gear,
 craft supplies, tech, books, spiritual things and anything else. The fields
 match the Inventory database in the Notion hub.
 
-- **Whose is it?** Tick **Shared** if it belongs to everyone, or tick one or
-  more members. Leave them all empty if nobody's sure yet. A new item starts
-  ticked for whoever is picked in "Who's here?".
-- **The buttons at the top** (Everything, Shared, then each member) show just
-  those things. **Search** looks through names, places and notes.
+- **Spaces.** The first row of buttons is *whose space*: **Everything**, the
+  **Collective**, or a member. A member's space holds everything they own,
+  including things they share with other members. The page opens in the
+  space of whoever is picked in "Who's here?", and follows it if that changes.
+- **Types.** The second row is the category, including **Nonhuman gear**
+  (dog gear, tails, ears, collars), which used to be in the Closet.
+  **Search** looks through names, places and notes.
+- **Whose is it?** Tick **Collective** if it belongs to everyone, and/or tick
+  as many members as share it. Leave them all empty if nobody's sure yet. A
+  new item starts in the space and type you're looking at.
 - **Where it lives** suggests the usual places (Bedroom, Closet, Desk,
   Backpack, Altar, Elsewhere), but you can type any place. A new place is
   suggested next time too.
@@ -448,6 +453,8 @@ New things this step teaches:
 - **Settings lists again.** `CATEGORIES`, `CONDITIONS` and `LOCATIONS` at the
   top of `inventory.js` drive the drop-downs and the groups. To add a
   category, add a line there.
+- **One function for many buttons.** `makeChip()` builds every tab button on
+  the page; the two rows just give it different labels and click actions.
 
 ## Try it yourself
 
