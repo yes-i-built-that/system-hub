@@ -99,6 +99,19 @@
           <select name="condition"></select>
         </label>
 
+        <!-- ===== Photo =====
+             accept="image/*" lets the phone offer the camera or the photo
+             library. js/photos.js shrinks the photo before it's saved, so
+             it doesn't fill up the phone. -->
+        <div class="field">
+          <label for="photo-input" class="field-label">Photo</label>
+          <input type="file" id="photo-input" accept="image/*">
+          <div id="photo-preview-row" class="photo-preview-row" hidden>
+            <img id="photo-preview" class="thumb" alt="Photo of this item">
+            <button type="button" id="remove-photo" class="secondary">Remove photo</button>
+          </div>
+        </div>
+
         <label>
           Notes
           <textarea name="notes" rows="3" placeholder="Where it came from, how to use it, who to ask first…"></textarea>
@@ -115,6 +128,8 @@
   <!-- Order matters: db.js first, then the code that uses it. -->
   <script src="js/app.js"></script>
   <script src="js/db.js"></script>
+  <!-- photos.js: shrinking photos and showing them big (shared with the Closet). -->
+  <script src="js/photos.js"></script>
   <script src="js/inventory.js"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
 
 // The name of our cache. If you ever need to throw away every stored copy
 // (for example after renaming files), change the number here.
-const CACHE_NAME = "system-hub-v13";
+const CACHE_NAME = "system-hub-v14";
 
 // Files to store as soon as the app is installed, so it works offline
 // right away, even for pages you haven't opened yet.
@@ -52,6 +52,7 @@ const APP_FILES = [
   "./js/support.js",
   "./js/calendar.js",
   "./js/inventory.js",
+  "./js/photos.js",
   "./js/moodboard.js",
   "./js/media.js",
   "./manifest.json",
