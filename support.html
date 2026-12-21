@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Support</h1>
+  </header>
+
+  <main>
+    <p class="intro">Plans, routines, scripts and accommodations, written
+      ahead of time so nobody has to work it out in a hard moment.</p>
+
+    <!-- ===== "Just for who's here" =====
+         Only shown when someone is picked in "Who's here?". support.js
+         fills in their name. When it's ticked, the list only shows plans
+         for that member plus the Collective ones. -->
+    <label id="here-filter" class="check-row" hidden>
+      <input type="checkbox" id="here-only">
+      <span id="here-label">Only show plans for who's here</span>
+    </label>
+
+    <!-- Grounding exercises already live in the Library, so we link there
+         instead of keeping a second copy here. -->
+    <p class="muted">Looking for grounding exercises? They're in the
+      <a href="library.html">Library</a>, under "Grounding &amp; coping".</p>
+
+    <!-- ===== Type buttons =====
+         Made by support.js from the TYPES list, like the Library's sections. -->
+    <nav id="type-tabs" class="chips" aria-label="Kinds of support"></nav>
+
+    <!-- ===== The plans themselves ===== -->
+    <div id="support-list"></div>
+    <p id="empty-message" class="muted" hidden>Nothing here yet.</p>
+
+    <!-- ===== Adding or editing a plan ===== -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add a plan</summary>
+
+      <form id="support-form">
+        <!-- Empty when adding; holds the plan's id when editing. -->
+        <input type="hidden" name="id">
+
+        <label>
+          Title
+          <input type="text" name="title" required placeholder="e.g. Loud places plan">
+        </label>
+
+        <label>
+          Type
+          <!-- Options are filled in by support.js from TYPES. -->
+          <select name="type"></select>
+        </label>
+
+        <label>
+          Use when
+          <!-- The most important line: when should someone reach for this? -->
+          <input type="text" name="useWhen" placeholder="e.g. Too much noise, can't think">
+        </label>
+
+        <!-- Who it's for. A plan can be Collective, for certain members, or both. -->
+        <fieldset>
+          <legend>Who it's for</legend>
+          <label class="check-row">
+            <input type="checkbox" name="collective">
+            <span>Collective (everyone)</span>
+          </label>
+          <!-- One tick box per member, added by support.js. -->
+          <div id="member-boxes"></div>
+        </fieldset>
+
+        <label>
+          Notes
+          <!-- For Routines and Visual schedules, each line becomes a step
+               you can tick off. -->
+          <textarea name="notes" rows="10"></textarea>
+        </label>
+        <p class="hint muted" id="notes-hint"></p>
+
+        <div class="button-row">
+          <button type="button" id="template-button" class="secondary">Fill in a template</button>
+        </div>
+        <br>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add plan</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <!-- Order matters: db.js first, then the code that uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/support.js"></script>
+</body>
+</html>
