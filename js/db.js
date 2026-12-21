@@ -84,4 +84,39 @@ const HubDB = {
       return store.delete(id);
     });
   },
+
+  // ---- Used by the Backup page (js/backup.js) ----
+
+  // The names of every store in the database, e.g. ["members"].
+  // Asking the database itself (instead of typing a list here) means new
+  // stores like "lists" are backed up automatically once they exist.
+  storeNames: async function () {
+    const db = await openDB();
+    return Array.from(db.objectStoreNames);
+  },
+
+  // Put many records back into many stores, all in ONE transaction.
+  //   data:    { members: [ {...}, {...} ], lists: [ ... ] }
+  //   replace: true  = empty each store first, then fill it from the backup
+  //            false = keep what's here; add the backup's records (a record
+  //                    with the same id is overwritten by the backup's copy)
+  //
+  // Why one transaction? A transaction is all-or-nothing. If anything goes
+  // wrong halfway (a broken record, the phone runs out of space), the
+  // browser undoes the whole thing, so you never end up with half a restore.
+  restore: async function (data, replace) {
+    const db = await openDB();
+    const names = Object.keys(data);
+    return new Promise(function (resolve, reject) {
+      const transaction = db.transaction(names, "readwrite");
+      for (const name of names) {
+        const store = transaction.objectStore(name);
+        if (replace) store.clear();
+        for (const record of data[name]) store.put(record);
+      }
+      transaction.oncomplete = function () { resolve(); };
+      transaction.onerror = function () { reject(transaction.error); };
+      transaction.onabort = function () { reject(transaction.error); };
+    });
+  },
 };

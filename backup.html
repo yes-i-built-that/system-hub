@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings =====
+       manifest.json holds the app's name, icons and colours. -->
+  <link rel="manifest" href="manifest.json">
+  <!-- The colour of the phone's status bar area while the app is open. -->
+  <meta name="theme-color" content="#3a3a3a">
+  <!-- iPhones use these instead of (or as well as) the manifest. -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Backup</h1>
+  </header>
+
+  <main>
+    <p class="intro">Everything in the app lives only on this phone. A backup
+      file is a copy of it you can keep somewhere safe (Files, iCloud Drive,
+      an email to yourself) and load back in later.</p>
+
+    <!-- ===== Making a backup ===== -->
+    <section class="card">
+      <h2>Make a backup</h2>
+      <!-- backup.js fills this in with what the backup holds. -->
+      <p id="backup-summary" class="muted">Getting your data ready…</p>
+      <p id="last-backup" class="muted"></p>
+
+      <div class="button-row">
+        <!-- Only shown on phones that can share files (iPhone, iPad).
+             The share sheet has "Save to Files", AirDrop, Mail and more. -->
+        <button type="button" id="share-button" hidden>Share or save to Files</button>
+        <!-- Works everywhere. On a computer it goes to your Downloads. -->
+        <button type="button" id="download-button" disabled>Download backup file</button>
+      </div>
+    </section>
+
+    <!-- ===== Loading a backup ===== -->
+    <section class="card">
+      <h2>Load a backup</h2>
+      <!-- A <label> wrapping a file input makes a "pick a file" button.
+           There's no "accept" filter on purpose: some iPhones grey out
+           .json files when there is one. backup.js checks the file instead. -->
+      <label>
+        Pick a backup file
+        <input type="file" id="file-input">
+      </label>
+
+      <!-- Hidden until a good backup file has been picked. -->
+      <div id="restore-panel" hidden>
+        <p id="restore-summary"></p>
+        <p class="muted">Choose how to load it:</p>
+        <ul class="muted">
+          <li><strong>Add to what's here</strong> keeps everything already in
+            the app and adds the backup's items. If the same item is in both,
+            the backup's copy wins.</li>
+          <li><strong>Replace everything</strong> deletes what's in the app now
+            and puts the backup in its place.</li>
+        </ul>
+        <div class="button-row">
+          <button type="button" id="merge-button">Add to what's here</button>
+          <button type="button" id="replace-button" class="danger">Replace everything</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Messages ("Backup loaded!" or what went wrong) appear here.
+         aria-live makes screen readers read them out when they change. -->
+    <p id="message" class="card" role="status" aria-live="polite" hidden></p>
+  </main>
+
+  <!-- Order matters: db.js first, because backup.js uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/backup.js"></script>
+</body>
+</html>

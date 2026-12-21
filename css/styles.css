@@ -252,3 +252,9 @@ details[open] > summary::before { content: "▾"; }
 
 /* Theme settings on the member form */
 .hint { font-size: 0.9rem; font-weight: normal; margin: -0.4rem 0 0.75rem; }
+
+/* ===== Backup page ===== */
+/* The file picker: make it fill the width and sit below its label. */
+input[type="file"] { display: block; margin-top: 0.4rem; max-width: 100%; font: inherit; }
+button:disabled { opacity: 0.5; cursor: default; }
+#message { white-space: pre-line; }
