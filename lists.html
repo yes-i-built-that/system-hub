@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lists · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Styles used only on this page. Keeping them in their own file means
+       the Lists page doesn't have to edit styles.css, which other pages
+       are changing at the same time. -->
+  <link rel="stylesheet" href="css/lists.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Lists</h1>
+  </header>
+
+  <main>
+    <p class="intro">To-dos, shopping, chores and more. Each item can belong
+      to one or more members, or to the whole collective. Tap the box to
+      tick it off.</p>
+
+    <!-- ===== Quick add =====
+         Always visible, so adding something takes one box and one tap.
+         The longer form (with due date, energy and notes) is further down. -->
+    <form id="quick-form" class="card quick-add">
+      <label class="quick-text">
+        Add to <span id="quick-list-name">To-do</span>
+        <input type="text" name="text" required placeholder="e.g. buy oat milk" autocomplete="off">
+      </label>
+      <button type="submit">Add</button>
+      <p id="quick-for" class="muted hint quick-for"></p>
+    </form>
+
+    <!-- ===== Which lists to show =====
+         The list buttons (All, To-do, Shopping…) are made by lists.js from
+         the LISTS setting, so adding a list there adds a button here too. -->
+    <nav id="list-tabs" class="chips" aria-label="Lists"></nav>
+
+    <div class="filter-row">
+      <label>
+        Whose items
+        <!-- Filled in by lists.js: everyone, collective, then each member. -->
+        <select id="whose-filter"></select>
+      </label>
+      <label>
+        Energy
+        <!-- "Low spoon" means it doesn't take much energy. -->
+        <select id="energy-filter"></select>
+      </label>
+    </div>
+
+    <label class="checkbox-line">
+      <input type="checkbox" id="show-done">
+      Show ticked-off items
+    </label>
+
+    <!-- ===== The items themselves =====
+         lists.js fills this with one group per list. -->
+    <div id="lists-box"></div>
+    <p id="empty-message" class="muted" hidden>Nothing here yet.</p>
+
+    <!-- ===== Adding with details, or editing =====
+         Inside <details> so it stays out of the way until it's needed.
+         lists.js opens it when an item's Edit button is pressed. -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add an item with details</summary>
+
+      <form id="item-form">
+        <!-- Empty when adding; holds the item's id when editing. -->
+        <input type="hidden" name="id">
+
+        <label>
+          Item
+          <input type="text" name="text" required>
+        </label>
+
+        <label>
+          List
+          <!-- Options are filled in by lists.js from LISTS. -->
+          <select name="list"></select>
+        </label>
+
+        <!-- Who the item is for. Ticking "Collective" means it's for
+             everyone; ticking names makes it personal to those members.
+             You can tick both (e.g. a collective chore Ash is doing). -->
+        <fieldset>
+          <legend>Who it's for</legend>
+          <label class="checkbox-line">
+            <input type="checkbox" name="collective">
+            Collective (everyone)
+          </label>
+          <!-- One checkbox per member, added by lists.js. -->
+          <div id="member-checkboxes"></div>
+        </fieldset>
+
+        <label>
+          Due date (optional)
+          <!-- type="date" shows the phone's own date picker. -->
+          <input type="date" name="due">
+        </label>
+
+        <label>
+          Energy needed (optional)
+          <select name="energy"></select>
+        </label>
+
+        <label>
+          Notes (optional)
+          <textarea name="notes" rows="3"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add item</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+          <!-- Only shown while editing an item. -->
+          <button type="button" id="delete-button" class="danger" hidden>Delete item</button>
+        </div>
+      </form>
+    </details>
+
+    <!-- Clearing out ticked-off items, e.g. after a shop. -->
+    <section class="card">
+      <h2>Tidy up</h2>
+      <p class="muted">Deletes every ticked-off item in the list you're
+        looking at (or in all lists, if "All" is picked), for the members
+        picked in "Whose items".</p>
+      <button type="button" id="clear-done" class="danger">Delete ticked-off items</button>
+    </section>
+  </main>
+
+  <!-- Order matters: db.js first, then the code that uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/lists.js"></script>
+</body>
+</html>
