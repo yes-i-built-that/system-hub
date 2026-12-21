@@ -1,0 +1,137 @@
+/* ===== Colours and sizes we reuse everywhere =====
+   "Custom properties" (the --names) let us change a colour in one place. */
+:root {
+  --bg: #f6f5fb;
+  --card: #ffffff;
+  --text: #1f1d2b;
+  --muted: #6b6880;
+  --accent: #5b4bd6;
+  --danger: #c0392b;
+  --radius: 12px;
+}
+
+/* If the phone is in dark mode, swap the colours. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16151d;
+    --card: #232130;
+    --text: #ecebf5;
+    --muted: #a19eb5;
+    --accent: #9d90ff;
+  }
+}
+
+/* Make sizing predictable: padding counts inside an element's width. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.05rem;   /* slightly bigger than default, easier to read */
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+main {
+  max-width: 40rem;     /* stops lines getting too long on big screens */
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* ===== Top bar ===== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+  color: white;
+}
+.top-bar h1 { margin: 0; font-size: 1.3rem; }
+.back-link { color: white; text-decoration: none; }
+
+/* ===== Home menu ===== */
+.menu { display: grid; gap: 0.75rem; }
+.menu-item {
+  display: block;
+  padding: 1rem;
+  background: var(--card);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.coming-soon { opacity: 0.5; font-weight: normal; }
+
+/* ===== Cards and forms ===== */
+.card {
+  background: var(--card);
+  padding: 1rem;
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+}
+.card h2 { margin-top: 0; }
+
+label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+input[type="text"], textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+input[type="color"] {
+  display: block;
+  margin-top: 0.25rem;
+  width: 3rem;
+  height: 2.5rem;
+}
+
+/* Buttons are big enough to tap easily (at least 44px tall). */
+button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+button.secondary { background: var(--muted); }
+button.danger { background: var(--danger); }
+.button-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.muted { color: var(--muted); }
+
+/* ===== Member list ===== */
+.member-list { list-style: none; padding: 0; margin: 0; }
+.member {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--card);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+}
+.member-swatch {
+  flex: none;            /* don't let the circle get squashed */
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+.member-info { flex: 1; }   /* take up the leftover space */
+.member-name { margin: 0; font-size: 1.1rem; }
+.member-info p { margin: 0.15rem 0; }
+.member .button-row { margin-top: 0.5rem; }
+.member button { min-height: 36px; font-size: 0.9rem; }

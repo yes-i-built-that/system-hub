@@ -1,0 +1,87 @@
+/*
+  db.js — everything to do with saving data on the phone.
+
+  IndexedDB is a small database built into every browser. Data stays on this
+  device only; nothing is sent anywhere. It is organised like this:
+
+    database  "system-hub"
+      └─ object store "members"   (think: one table / one drawer)
+           └─ records, e.g. { id: "...", name: "Ash", pronouns: "they/them" }
+
+  IndexedDB's own API is old and awkward (it uses "events" instead of
+  Promises), so this file wraps it in four simple functions. The other
+  files only ever call these, so they never touch IndexedDB directly.
+*/
+
+const DB_NAME = "system-hub";
+
+// Bump this number whenever you add a new object store (e.g. "lists").
+// The browser then runs onupgradeneeded below to create it.
+const DB_VERSION = 1;
+
+// Open (or create) the database. Returns a Promise that gives back the db.
+function openDB() {
+  return new Promise(function (resolve, reject) {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    // Runs only the first time, or when DB_VERSION goes up.
+    request.onupgradeneeded = function () {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("members")) {
+        // keyPath "id" means each record's "id" field is its unique key.
+        db.createObjectStore("members", { keyPath: "id" });
+      }
+      // Later: if (!db.objectStoreNames.contains("lists")) { ... }
+    };
+
+    request.onsuccess = function () { resolve(request.result); };
+    request.onerror = function () { reject(request.error); };
+  });
+}
+
+// A helper that runs one action on a store and waits for it to finish.
+// mode is "readonly" (just looking) or "readwrite" (changing things).
+async function withStore(storeName, mode, action) {
+  const db = await openDB();
+  return new Promise(function (resolve, reject) {
+    const transaction = db.transaction(storeName, mode);
+    const store = transaction.objectStore(storeName);
+    const request = action(store);
+    transaction.oncomplete = function () { resolve(request.result); };
+    transaction.onerror = function () { reject(transaction.error); };
+  });
+}
+
+// The four functions the rest of the app uses.
+// They're grouped in one object called HubDB so their names don't clash
+// with anything else.
+const HubDB = {
+  // Get every record in a store, as an array.
+  getAll: function (storeName) {
+    return withStore(storeName, "readonly", function (store) {
+      return store.getAll();
+    });
+  },
+
+  // Get one record by its id.
+  get: function (storeName, id) {
+    return withStore(storeName, "readonly", function (store) {
+      return store.get(id);
+    });
+  },
+
+  // Save a record. If one with the same id exists, it's replaced (an edit);
+  // otherwise it's added (a new record).
+  put: function (storeName, record) {
+    return withStore(storeName, "readwrite", function (store) {
+      return store.put(record);
+    });
+  },
+
+  // Delete a record by its id.
+  remove: function (storeName, id) {
+    return withStore(storeName, "readwrite", function (store) {
+      return store.delete(id);
+    });
+  },
+};

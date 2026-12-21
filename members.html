@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members · System Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top-bar">
+    <!-- A link back to the home page. -->
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Members</h1>
+  </header>
+
+  <main>
+    <!-- The form for adding a member, or editing one.
+         Each input has a "name" so the JavaScript can read it. -->
+    <form id="member-form" class="card">
+      <h2 id="form-title">Add a member</h2>
+
+      <!-- Hidden field: empty when adding, holds the member's id when editing. -->
+      <input type="hidden" name="id">
+
+      <label>
+        Name
+        <!-- "required" means the browser won't submit the form if this is empty. -->
+        <input type="text" name="name" required>
+      </label>
+
+      <label>
+        Pronouns
+        <input type="text" name="pronouns" placeholder="e.g. she/her, they/them">
+      </label>
+
+      <label>
+        Role
+        <input type="text" name="role" placeholder="optional">
+      </label>
+
+      <label>
+        Colour
+        <input type="color" name="color" value="#7c6cf0">
+      </label>
+
+      <label>
+        Notes
+        <textarea name="notes" rows="3"></textarea>
+      </label>
+
+      <div class="button-row">
+        <button type="submit" id="save-button">Add member</button>
+        <!-- Only shown while editing. "hidden" hides it to start with. -->
+        <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <!-- The list of saved members. JavaScript fills this in. -->
+    <section>
+      <h2>Everyone</h2>
+      <p id="empty-message" class="muted">No members yet. Add the first one above.</p>
+      <ul id="member-list" class="member-list"></ul>
+    </section>
+  </main>
+
+  <!-- Scripts go at the end so the HTML above already exists when they run.
+       Order matters: db.js first, because members.js uses it. -->
+  <script src="js/db.js"></script>
+  <script src="js/members.js"></script>
+</body>
+</html>

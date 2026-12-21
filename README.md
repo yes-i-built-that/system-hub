@@ -1,0 +1,71 @@
+# System Hub — how it's built (step 1: folders + Members)
+
+## The folder structure
+
+```
+system-hub/
+├── index.html      Home page: a menu linking to each section
+├── members.html    The Members page
+├── css/
+│   └── styles.css  One stylesheet shared by every page
+├── js/
+│   ├── db.js       Saving and loading data (IndexedDB). Shared by every page.
+│   └── members.js  The code that makes the Members page work
+└── icons/          Home Screen icons (added later, when we make it a PWA)
+```
+
+**Why it's split up this way:** each kind of file has one job.
+HTML says *what's on the page*, CSS says *how it looks*, JavaScript says
+*what it does*. Keeping them in separate folders means when something
+looks wrong you open the CSS, and when something breaks you open the JS.
+
+Each new feature will follow the same recipe: one new `.html` page and one
+new `.js` file. Lists will be `lists.html` + `js/lists.js`, and so on.
+`db.js` and `styles.css` are shared, so we write them once.
+
+## How the Members page works
+
+1. **`members.html`** has a form (name, pronouns, role, colour, notes) and an
+   empty list. At the bottom it loads `db.js`, then `members.js`. Order
+   matters, because `members.js` uses things `db.js` defines.
+2. **`db.js`** opens a database called `system-hub` on the phone, with one
+   "object store" (like a drawer) called `members`. It gives us four simple
+   functions: `HubDB.getAll`, `HubDB.get`, `HubDB.put` (add or update) and
+   `HubDB.remove`. Nothing leaves the phone.
+3. **`members.js`** does three things:
+   - When the form is submitted, it gathers the inputs into an object like
+     `{ id, name, pronouns, role, color, notes }` and saves it with `HubDB.put`.
+     New members get a random unique `id`.
+   - **Edit** copies a member back into the form and puts their id in a hidden
+     field. Saving with the same id replaces the old record instead of adding
+     a new one.
+   - **Delete** asks "are you sure?" and then removes the record.
+   - After any change, `renderMembers()` clears the list and redraws it from
+     the database. Always redrawing from the saved data keeps the screen and
+     the storage from ever disagreeing.
+
+Every file is full of comments explaining each line. Reading `members.js`
+top to bottom is the best next step.
+
+## Try it yourself
+
+Opening `index.html` by double-clicking usually works, but the reliable way
+(and the way GitHub Pages serves it) is through a small local web server:
+
+- With Python installed: open a terminal in the `system-hub` folder and run
+  `python3 -m http.server`, then visit http://localhost:8000
+- Or with VS Code: install the "Live Server" extension and click "Go Live".
+
+## Things to know
+
+- **Data lives in this browser only.** Clearing Safari's website data, or
+  opening the app in a different browser, means a different (empty) database.
+  That's why export/import backups are on the plan.
+- **Adding a new store later:** to add `lists`, raise `DB_VERSION` in `db.js`
+  to 2 and add another `createObjectStore` line in `onupgradeneeded`.
+
+## Coming next (not built yet)
+
+- Make it installable: `manifest.json`, icons, and a service worker for offline use
+- Put it on GitHub Pages
+- Lists, Calendar, Closet, Inventory, Support pages, Backup
