@@ -1,0 +1,96 @@
+/*
+  lists.css — styles used only on the Lists page.
+
+  Everything shared (colours, buttons, cards, chips, tags) is in styles.css,
+  which lists.html loads first. This file only adds what's new here.
+*/
+
+/* The quick-add box: the text box and the Add button side by side. */
+.quick-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.quick-text { flex: 1; min-width: 12rem; margin-bottom: 0; }
+.quick-for { flex-basis: 100%; margin: 0; }
+
+/* The two filter drop-downs side by side (they wrap on narrow screens). */
+.filter-row { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
+.filter-row label { flex: 1; min-width: 9rem; }
+
+/* A checkbox with its words beside it, not underneath. */
+.checkbox-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+}
+input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  flex-shrink: 0;        /* don't let long text squash the box */
+  accent-color: var(--accent);
+}
+
+/* The date box looks like the other boxes. */
+input[type="date"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== The items ===== */
+.item-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+
+/* Each item is a small card. "grid" puts the Edit button on the right
+   and lets the details sit under the text. */
+.list-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.5rem;
+  align-items: start;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  transition: opacity 0.3s;
+}
+/* Text, tags and notes all go in the first column. */
+.list-item > *:not(.item-edit) { grid-column: 1; }
+.item-edit {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 36px;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.75rem;
+}
+
+/* The tick box and the words: the whole row is tappable. */
+.item-main {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  min-height: 36px;
+  font-weight: normal;
+  cursor: pointer;
+}
+.item-text { overflow-wrap: anywhere; } /* very long words wrap */
+
+/* Tags and notes line up with the words, not the tick box. */
+.item-tags, .item-notes { margin: 0 0 0 2rem; }
+.item-notes { font-size: 0.9rem; }
+.member-tag { border-left-width: 5px; }  /* the member's colour stripe */
+.tag.overdue { border-color: var(--danger); color: var(--danger); }
+
+/* Ticked-off items: crossed out and faded. */
+.list-item.is-done { opacity: 0.55; }
+.list-item.is-done .item-text { text-decoration: line-through; }

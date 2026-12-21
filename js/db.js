@@ -19,8 +19,9 @@ const DB_NAME = "system-hub";
 // The browser then runs onupgradeneeded below to create it.
 //   1 = members
 //   2 = library (added with the Library page)
-//   3 = closet (added with the Closet page)
-const DB_VERSION = 3;
+//   3 = lists (added with the Lists page)
+//   4 = closet (added with the Closet page)
+const DB_VERSION = 4;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -39,11 +40,14 @@ function openDB() {
       if (!db.objectStoreNames.contains("library")) {
         db.createObjectStore("library", { keyPath: "id" });
       }
-      // Version 3: the Closet's clothes.
+      // Version 3: every item from every list (To-do, Shopping…).
+      if (!db.objectStoreNames.contains("lists")) {
+        db.createObjectStore("lists", { keyPath: "id" });
+      }
+      // Version 4: the Closet's clothes.
       if (!db.objectStoreNames.contains("closet")) {
         db.createObjectStore("closet", { keyPath: "id" });
       }
-      // Later: if (!db.objectStoreNames.contains("lists")) { ... }
     };
 
     request.onsuccess = function () {
