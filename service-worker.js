@@ -52,6 +52,7 @@ const APP_FILES = [
   "./js/support.js",
   "./js/calendar.js",
   "./js/inventory.js",
+  "./js/photos.js",
   "./js/moodboard.js",
   "./js/media.js",
   "./manifest.json",
