@@ -351,3 +351,14 @@ label.check input { width: 1.3rem; height: 1.3rem; margin: 0; }
 .sensory-yes { border-color: #3c9a5f; }
 .sensory-sometimes { border-color: #c9a227; }
 .sensory-no { border-color: var(--danger); }
+
+/* ===== Support page ===== */
+/* A tick box with its words next to it, instead of on the line above. */
+.check-row { display: flex; align-items: center; gap: 0.6rem; font-weight: normal; min-height: 44px; margin: 0; }
+.check-row input { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0; }
+/* "Use when" sits on its own line under a plan's title. */
+.support-plan > summary { flex-wrap: wrap; }
+.use-when { flex-basis: 100%; padding-left: 1.1rem; font-weight: normal; font-size: 0.9rem; color: var(--muted); }
+/* Routine steps: crossed out once ticked. :has() means "contains". */
+.steps { padding-left: 1.4rem; margin: 0.5rem 0 0.75rem; }
+.steps label:has(input:checked) span { text-decoration: line-through; color: var(--muted); }

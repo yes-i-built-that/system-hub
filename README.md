@@ -296,6 +296,44 @@ New things this step teaches:
 - **Settings lists again.** `CATEGORIES` and `AESTHETICS` at the top of
   `closet.js` build the buttons and drop-downs. Add a line to add a choice.
 
+## Support page
+
+Home → Support. This is for plans written ahead of time, so nobody has to
+work things out in a hard moment. It copies the Notion hub's "Support &
+Accessibility" table. Each plan has:
+
+- a **Title** and a **Type**: Shutdown/meltdown plan, Sensory plan,
+  Routine, Visual schedule, Accommodation, Script or Safe foods
+- **Use when**: when to reach for it. It shows under the title, so you can
+  read it without opening the plan.
+- **Who it's for**: Collective, any members, or both
+- **Notes**: the plan itself
+
+**Fill in a template** puts a starting point for the chosen type into Notes,
+with the bits to fill in [in square brackets]. For **Routines** and **Visual
+schedules**, each line of Notes becomes a step you can tick off. The ticks
+aren't saved, so the routine starts fresh each time the page opens.
+
+When someone is picked in "Who's here?", a tick box appears at the top:
+**Only show plans for [name] and the Collective**. Grounding exercises stay
+in the Library, and the Support page links there instead of copying them.
+Support plans are included in backups automatically.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` in `db.js` went from 4 to 5
+  to add the `support` store. Each upgrade only adds what's missing, so a
+  phone on an older version keeps everything and just gets the new store.
+- **Many tick boxes, one name.** Every member tick box is called `members`,
+  and `FormData.getAll("members")` gives back an array of the ticked ones.
+- **Listening on the whole page.** The "Who's here?" drop-down is built by
+  `theme.js` after the page loads, so `support.js` listens for `change`
+  events on the whole `document` and checks where they came from. Events
+  "bubble up" from the element that changed to the page around it.
+- **`:has()` in CSS.** `label:has(input:checked)` means "a label that
+  contains a ticked box", which is how ticked steps get crossed out with no
+  JavaScript.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way
@@ -316,4 +354,4 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Calendar, Inventory, Support pages
+- Calendar, Inventory
