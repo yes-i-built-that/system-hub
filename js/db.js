@@ -17,7 +17,9 @@ const DB_NAME = "system-hub";
 
 // Bump this number whenever you add a new object store (e.g. "lists").
 // The browser then runs onupgradeneeded below to create it.
-const DB_VERSION = 1;
+//   1 = members
+//   2 = library (added with the Library page)
+const DB_VERSION = 2;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -31,10 +33,21 @@ function openDB() {
         // keyPath "id" means each record's "id" field is its unique key.
         db.createObjectStore("members", { keyPath: "id" });
       }
+      // Version 2: the Library's pages. Phones that already have version 1
+      // keep their members; only this new, empty drawer is added.
+      if (!db.objectStoreNames.contains("library")) {
+        db.createObjectStore("library", { keyPath: "id" });
+      }
       // Later: if (!db.objectStoreNames.contains("lists")) { ... }
     };
 
-    request.onsuccess = function () { resolve(request.result); };
+    request.onsuccess = function () {
+      const db = request.result;
+      // If a newer version of the app (in another tab) needs to upgrade the
+      // database, let go of this old connection so the upgrade isn't stuck.
+      db.onversionchange = function () { db.close(); };
+      resolve(db);
+    };
     request.onerror = function () { reject(request.error); };
   });
 }

@@ -7,6 +7,7 @@ system-hub/
 ├── index.html      Home page: a menu linking to each section
 ├── members.html    The Members page
 ├── backup.html     Make a backup file, or load one back in
+├── library.html    The Library: glossary, guides, grounding, lore, resources
 ├── css/
 │   └── styles.css  One stylesheet shared by every page
 ├── manifest.json   The app's name, icons and colours for the Home Screen
@@ -15,7 +16,9 @@ system-hub/
 │   ├── app.js      Small bits every page needs (switches on the service worker)
 │   ├── db.js       Saving and loading data (IndexedDB). Shared by every page.
 │   ├── members.js  The code that makes the Members page work
-│   └── backup.js   The code that makes the Backup page work
+│   ├── backup.js   The code that makes the Backup page work
+│   ├── library.js  The code that makes the Library page work
+│   └── library-starters.js  The starter pages the Library begins with
 └── icons/          Home Screen icons, drawn from logo.svg
 ```
 
@@ -149,7 +152,7 @@ backup in one, load it in the other.
 
 What's in the file: it's plain text in **JSON** format, so you can open it
 in any text editor and read it. It holds every database store (right now
-just `members`) and which member was picked in "Who's here?". It never
+`members` and `library`) and which member was picked in "Who's here?". It never
 leaves the phone unless you share it.
 
 New things this step teaches (in `js/backup.js` and `js/db.js`):
@@ -169,6 +172,46 @@ New things this step teaches (in `js/backup.js` and `js/db.js`):
 - **New sections are backed up on their own.** `HubDB.storeNames()` asks the
   database which stores exist, so when Lists is added it's included with no
   change to the Backup page.
+
+## The Library
+
+Home → Library. It has five sections: **Glossary**, **Welcome guide**,
+**Grounding & coping**, **System lore** and **Trusted resources**. Tap a
+section button to see just that one, or type in **Search** to find a word.
+Tap a page's title to open it.
+
+**Every page is yours to change.** The Library comes with starter pages:
+plural words for the glossary, grounding exercises, and fill-in-the-blank
+templates (the bits in [square brackets]) for the welcome guide and lore.
+Tap a page, then **Edit** to rewrite it, or **Delete** to remove it. "Add a
+page" at the bottom adds a new one. Each page can be signed with **Written
+by**, which starts as whoever is picked in "Who's here?".
+
+If a starter page gets deleted by accident, "Bring back missing starter
+pages" adds back only the ones that are missing. Pages you've edited are
+never touched. Library pages are included in backups automatically.
+
+New things this step teaches:
+
+- **Changing the database's shape.** A new kind of data needs a new store,
+  so `DB_VERSION` in `db.js` went from 1 to 2 and `onupgradeneeded` creates
+  the `library` store. Phones that already have members keep them: the
+  upgrade only adds the new, empty store.
+- **Seeding data once.** `seedOnce()` in `library.js` copies the starter
+  pages in the first time the Library opens, and writes a note in
+  localStorage so it never does it again (even if you delete them all).
+  Starter pages have fixed ids like `starter-glossary-front`, which is how
+  "Bring back missing starter pages" knows which ones are missing.
+- **Settings lists drive the page.** `SECTIONS` at the top of `library.js`
+  builds the section buttons, the form's drop-down and the groups. To add a
+  section, add a line there.
+- **Template literals.** The starter pages in `library-starters.js` use
+  `` `backticks` `` so the text can run over several lines.
+- **Making links safely.** `appendTextWithLinks()` finds web addresses with a
+  *regular expression* (a pattern for matching text) and builds each link with
+  `createElement`, never `innerHTML`, so typed text can't turn into HTML.
+- **`<details>` for a tidy page.** Each page and the "Add a page" form are
+  `<details>`, so only titles show until something is tapped.
 
 ## Try it yourself
 

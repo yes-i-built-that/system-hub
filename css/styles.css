@@ -258,3 +258,47 @@ details[open] > summary::before { content: "▾"; }
 input[type="file"] { display: block; margin-top: 0.4rem; max-width: 100%; font: inherit; }
 button:disabled { opacity: 0.5; cursor: default; }
 #message { white-space: pre-line; }
+
+/* ===== Library page ===== */
+/* The section buttons: a row of rounded "chips" that wraps onto more lines. */
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.chip {
+  min-height: 40px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--muted);
+}
+/* The picked chip. aria-pressed is set by library.js. */
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+input[type="search"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+.search { margin-bottom: 1rem; }
+
+/* Each page is a card you tap to open. */
+.library-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.library-page {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 0.25rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+.library-page[open] { padding-bottom: 0.9rem; }
+.page-meta { font-size: 0.85rem; margin: 0 0 0.5rem; }
+.page-text { margin-bottom: 0.75rem; overflow-wrap: anywhere; }  /* long links wrap instead of overflowing */
+.page-text a { color: inherit; }
+.library-page button { min-height: 36px; font-size: 0.9rem; }
+/* The "Add a page" box: the title acts as the button to open it. */
+#form-box > summary { font-size: 1.15rem; }
+#form-box[open] > summary { margin-bottom: 0.5rem; }
