@@ -8,8 +8,10 @@ system-hub/
 ├── members.html    The Members page
 ├── backup.html     Make a backup file, or load one back in
 ├── library.html    The Library: glossary, guides, grounding, lore, resources
+├── lists.html      Lists: to-do, shopping, wishlist, packing, chores
 ├── css/
-│   └── styles.css  One stylesheet shared by every page
+│   ├── styles.css  One stylesheet shared by every page
+│   └── lists.css   Extra styles only the Lists page uses
 ├── manifest.json   The app's name, icons and colours for the Home Screen
 ├── service-worker.js  Lets the app open without internet
 ├── js/
@@ -18,7 +20,8 @@ system-hub/
 │   ├── members.js  The code that makes the Members page work
 │   ├── backup.js   The code that makes the Backup page work
 │   ├── library.js  The code that makes the Library page work
-│   └── library-starters.js  The starter pages the Library begins with
+│   ├── library-starters.js  The starter pages the Library begins with
+│   └── lists.js    The code that makes the Lists page work
 └── icons/          Home Screen icons, drawn from logo.svg
 ```
 
@@ -213,6 +216,50 @@ New things this step teaches:
 - **`<details>` for a tidy page.** Each page and the "Add a page" form are
   `<details>`, so only titles show until something is tapped.
 
+## Lists
+
+Home → Lists. There are five lists, the same as the Notion hub: **To-do**,
+**Shopping**, **Wishlist**, **Packing** and **Chores**. Each item can be
+for one or more members, for the **collective** (everyone), or both.
+
+- **Adding:** type in the box at the top and tap **Add**. It goes into the
+  list you're looking at (To-do if "All" is picked), for the person shown
+  under the box. "Add an item with details" further down lets you pick the
+  list and who it's for, and add a due date, the energy it needs (Low spoon,
+  Medium, High spoon) and notes.
+- **Ticking off:** tap the box (or the words). The item is crossed out, then
+  hides. Tick **Show ticked-off items** to see them again and untick one.
+- **Whose items:** starts on whoever is picked in "Who's here?" and shows
+  their items plus the collective's. Pick "Everyone's" to see it all, or
+  "Collective only". Switching "Who's here?" switches this too.
+- **Energy:** pick "Low spoon" on a low day to see only the easy things.
+- **Due dates:** items due soonest come first; late ones say **Overdue**.
+- **Editing and deleting:** tap **Edit** on an item. Its "Delete item"
+  button is in the form, out of the way of your thumb while ticking.
+  **Delete ticked-off items** clears the done items you're looking at
+  (handy after a shop).
+
+New things this step teaches:
+
+- **One store for many lists.** Every item from every list lives in one
+  `lists` store, with a `list` field saying which list it's in. Moving an
+  item from Wishlist to Shopping is just changing that field, and a new kind
+  of list is one line in `LISTS` at the top of `lists.js`, with no database
+  change. `DB_VERSION` went up to 3 to create the store.
+- **Checkboxes in forms.** An unticked checkbox isn't sent at all, so
+  `data.has("collective")` means "was it ticked?". Several boxes with the
+  same `name` (one per member) come back together with `data.getAll("members")`.
+- **A name to avoid.** The input is called `text`, not `item`, because
+  `form.elements.item` is already a built-in function of every form, so an
+  input with that name can't be reached that way. (Found while testing!)
+- **Sorting with a compare function.** `compareItems()` tells `sort()` which
+  of two items goes first: not-done before done, then by due date.
+- **Dates as text.** A date box gives `"2026-12-24"`. Written that way, dates
+  sort correctly as plain text, so "is it overdue?" is just
+  `item.due < todayText()`.
+- **A page's own stylesheet.** `css/lists.css` holds the styles only this
+  page uses, so `styles.css` stays shared and tidy.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way
@@ -228,9 +275,9 @@ Opening `index.html` by double-clicking usually works, but the reliable way
   opening the app in a different browser, means a different (empty) database.
   Make a backup on the Backup page now and then, and keep the file
   somewhere off the phone.
-- **Adding a new store later:** to add `lists`, raise `DB_VERSION` in `db.js`
-  to 2 and add another `createObjectStore` line in `onupgradeneeded`.
+- **Adding a new store later:** raise `DB_VERSION` in `db.js` by one and add
+  another `createObjectStore` line in `onupgradeneeded`, like `lists` does.
 
 ## Coming next (not built yet)
 
-- Lists, Calendar, Closet, Inventory, Support pages
+- Calendar, Closet, Inventory, Support pages
