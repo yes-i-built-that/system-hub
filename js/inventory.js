@@ -11,7 +11,7 @@
       id:        "3f2a…",
       name:      "Weighted blanket",
       category:  "comfort",            one of the ids in CATEGORIES below
-      shared:    false,                true = belongs to everyone
+      shared:    false,                true = the collective's (belongs to everyone)
       owners:    ["a member's id", …], who it belongs to (can be empty)
       location:  "Bedroom",            any text; LOCATIONS are just suggestions
       quantity:  1,
@@ -42,6 +42,7 @@ const CATEGORIES = [
   { id: "tech", label: "Tech" },
   { id: "books", label: "Books" },
   { id: "spiritual", label: "Spiritual" },
+  { id: "nonhuman", label: "Nonhuman gear" }, // dog gear, tails, ears, collars…
   { id: "other", label: "Other" },
 ];
 
@@ -56,6 +57,7 @@ const LOCATIONS = ["Bedroom", "Closet", "Desk", "Backpack", "Altar", "Elsewhere"
 
 // ---- 1. Find the elements on the page ----
 const tabsBox = document.getElementById("owner-tabs");
+const categoryTabs = document.getElementById("category-tabs");
 const searchInput = document.getElementById("search-input");
 const listBox = document.getElementById("inventory-list");
 const emptyMessage = document.getElementById("empty-message");
@@ -68,7 +70,8 @@ const ownerBoxes = document.getElementById("owner-boxes");
 const locationList = document.getElementById("location-suggestions");
 
 // Things the page remembers while it's open.
-let showing = "all"; // which "Whose" button is picked: "all", "shared", or a member's id
+let showing = "all";         // whose space: "all", "shared" (the collective), or a member's id
+let showingCategory = "all"; // what type: "all" or a category id
 let members = [];    // everyone, so we can show owners' names
 
 // ---- Small helpers ----
@@ -112,29 +115,54 @@ function whoIsHere() {
 
 // ---- Building the buttons and the form's choices ----
 
-// "Whose" buttons: Everything, Shared, then one per member.
+// One rounded button ("chip"). "picked" colours it as the chosen one.
+function makeChip(label, picked, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chip";
+  button.textContent = label;
+  // aria-pressed tells screen readers which button is "on". The CSS
+  // also uses it to colour the picked button.
+  button.setAttribute("aria-pressed", picked);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// Whose space: Everything, Collective, then one per member.
 function buildOwnerTabs() {
   tabsBox.innerHTML = "";
-  const choices = [{ id: "all", label: "Everything" }, { id: "shared", label: "Shared" }];
+  const choices = [{ id: "all", label: "Everything" }, { id: "shared", label: "Collective" }];
   for (const member of activeMembers()) choices.push({ id: member.id, label: member.name });
 
   for (const choice of choices) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "chip";
-    button.textContent = choice.label;
-    // aria-pressed tells screen readers which button is "on". The CSS
-    // also uses it to colour the picked button.
-    button.setAttribute("aria-pressed", choice.id === showing);
-    button.addEventListener("click", function () {
-      showing = choice.id;
-      buildOwnerTabs();
-      // If the form is closed, a new item will start as this person's.
-      // (If it's open, leave it alone so nothing typed gets changed.)
-      if (!formBox.open) setNewItemOwners();
+    tabsBox.appendChild(makeChip(choice.label, choice.id === showing, function () {
+      showSpace(choice.id);
+    }));
+  }
+}
+
+// Switch to someone's space (or "all", or "shared" for the collective).
+function showSpace(id) {
+  showing = id;
+  buildOwnerTabs();
+  // If the form is closed, a new item will start as this space's.
+  // (If it's open, leave it alone so nothing typed gets changed.)
+  if (!formBox.open) setNewItemOwners();
+  renderInventory();
+}
+
+// What type: All types, then one per category.
+function buildCategoryTabs() {
+  categoryTabs.innerHTML = "";
+  const choices = [{ id: "all", label: "All types" }].concat(CATEGORIES);
+  for (const choice of choices) {
+    categoryTabs.appendChild(makeChip(choice.label, choice.id === showingCategory, function () {
+      showingCategory = choice.id;
+      buildCategoryTabs();
+      // A new item goes in the type being looked at.
+      if (!formBox.open && choice.id !== "all") form.elements.category.value = choice.id;
       renderInventory();
-    });
-    tabsBox.appendChild(button);
+    }));
   }
 }
 
@@ -188,6 +216,8 @@ function fillLocationSuggestions(items) {
 function matchesOwner(item) {
   if (showing === "all") return true;
   if (showing === "shared") return item.shared;
+  // A member's space holds everything they own, including things they
+  // share with other members. (The collective's things are in its own space.)
   return item.owners.includes(showing);
 }
 
@@ -207,6 +237,7 @@ async function renderInventory() {
   let shown = 0;
 
   for (const category of CATEGORIES) {
+    if (showingCategory !== "all" && showingCategory !== category.id) continue;
     const inCategory = items.filter(function (item) {
       return item.category === category.id && matchesOwner(item) && matchesSearch(item, search);
     });
@@ -232,18 +263,25 @@ async function renderInventory() {
   emptyMessage.hidden = shown > 0;
   if (search) {
     emptyMessage.textContent = "Nothing matches \"" + searchInput.value.trim() + "\".";
-  } else if (showing === "all") {
+  } else if (showing === "all" && showingCategory === "all") {
     emptyMessage.textContent = "Nothing here yet. Add an item below.";
   } else {
-    emptyMessage.textContent = "Nothing here yet.";
+    emptyMessage.textContent = "Nothing in " + spaceName() + " yet. Add an item below.";
   }
 }
 
-// Who an item belongs to, in words: "Shared", "Ash & Rook", or "No owner yet".
+// "Ash's space", "the collective's space" or "here", for messages.
+function spaceName() {
+  if (showing === "shared") return "the collective's space";
+  if (showing === "all") return "here";
+  return memberName(showing) + "'s space";
+}
+
+// Who an item belongs to, in words: "Collective", "Ash & Rook", or "No owner yet".
 function ownerText(item) {
   const names = item.owners.map(memberName).filter(Boolean); // Boolean drops empty names
   const parts = [];
-  if (item.shared) parts.push("Shared");
+  if (item.shared) parts.push("Collective");
   if (names.length > 0) parts.push(names.join(" & "));
   return parts.length > 0 ? parts.join(" · ") : "No owner yet";
 }
@@ -381,7 +419,7 @@ function startEditing(item) {
 }
 
 // Who a new item belongs to at first: whoever is looked at in "Whose"
-// (or Shared), or else whoever is picked in "Who's here?".
+// (or the collective), or else whoever is picked in "Who's here?".
 function setNewItemOwners() {
   form.elements.shared.checked = showing === "shared";
   if (showing === "shared") {
@@ -399,6 +437,8 @@ function resetForm() {
   form.reset();
   form.elements.id.value = "";
   setNewItemOwners();
+  // A new item goes in the type being looked at, if one is picked.
+  if (showingCategory !== "all") form.elements.category.value = showingCategory;
   formTitle.textContent = "Add an item";
   saveButton.textContent = "Add item";
   cancelButton.hidden = true;
@@ -421,10 +461,25 @@ async function start() {
   members = await HubDB.getAll("members");
   members.sort(function (a, b) { return a.name.localeCompare(b.name); });
 
+  // Start in the space of whoever is picked in "Who's here?".
+  const here = whoIsHere();
+  if (activeMembers().some(function (m) { return m.id === here; })) showing = here;
+
   buildOwnerTabs();
+  buildCategoryTabs();
   fillFormChoices();
   resetForm();
   renderInventory();
 }
+
+// When someone picks a name in "Who's here?", switch to their space.
+// That drop-down is built by theme.js after the page loads, so we listen
+// on the whole page and check where the change came from. (Events "bubble
+// up" from the element that changed to everything around it.)
+document.addEventListener("change", function (event) {
+  if (!event.target.closest("#theme-picker")) return;
+  const id = event.target.value;
+  showSpace(activeMembers().some(function (m) { return m.id === id; }) ? id : "all");
+});
 
 start();

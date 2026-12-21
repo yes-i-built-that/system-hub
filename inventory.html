@@ -26,12 +26,15 @@
 
   <main>
     <p class="intro">What we own, who it belongs to, and where it lives.
-      Things can belong to one member, to several, or be shared by everyone.</p>
+      Everyone has their own space, and so does the collective. Things can
+      belong to several members at once, and show up in each of their spaces.</p>
 
     <!-- ===== Finding things =====
-         The "Whose" buttons are made by inventory.js: Everything, Shared,
-         then one button per member. -->
-    <nav id="owner-tabs" class="chips" aria-label="Whose things to show"></nav>
+         Two rows of buttons, both made by inventory.js:
+           whose space: Everything, Collective, then one per member
+           what type:   All types, then one per category -->
+    <nav id="owner-tabs" class="chips" aria-label="Whose space"></nav>
+    <nav id="category-tabs" class="chips" aria-label="Categories"></nav>
 
     <label class="search">
       Search
@@ -64,13 +67,13 @@
           <select name="category"></select>
         </label>
 
-        <!-- Who it belongs to. "Shared" means everyone's; otherwise tick
-             one or more members. inventory.js adds a tick box per member. -->
+        <!-- Who it belongs to: the collective, one member, or several
+             (tick as many as you like). inventory.js adds a box per member. -->
         <fieldset>
           <legend>Whose is it?</legend>
           <label class="check">
             <input type="checkbox" name="shared">
-            Shared (belongs to everyone)
+            Collective (belongs to everyone)
           </label>
           <div id="owner-boxes" class="check-grid"></div>
           <p class="hint muted">Leave all of these empty if you're not sure yet.</p>
