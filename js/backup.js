@@ -104,7 +104,13 @@ async function prepareBackup() {
   // Every store the database has, so new sections are included on their own.
   const counts = {};
   for (const name of await HubDB.storeNames()) {
-    backup.stores[name] = await HubDB.getAll(name);
+    const records = await HubDB.getAll(name);
+    // Photos and other files can't go into a text file as they are, so
+    // HubMedia (js/media.js) turns each one into text first.
+    backup.stores[name] = [];
+    for (const record of records) {
+      backup.stores[name].push(await HubMedia.encodeRecord(record));
+    }
     counts[name] = backup.stores[name].length;
   }
 
@@ -218,7 +224,8 @@ async function checkBackup(data, knownStores) {
         throw new Error("Something in the \"" + name + "\" part of this backup is damaged.");
       }
     }
-    cleaned.stores[name] = records;
+    // Turn any photos and files (saved as text) back into real files.
+    cleaned.stores[name] = records.map(HubMedia.decodeRecord);
     cleaned.counts[name] = records.length;
   }
   return cleaned;

@@ -204,10 +204,32 @@
     </section>
   </main>
 
+  <!-- One hidden file picker, shared by every member's "Add media" button.
+       accept= limits it to photos, videos and audio. "multiple" lets you
+       pick several at once. -->
+  <input type="file" id="media-input" accept="image/*,video/*,audio/*" multiple hidden>
+
+  <!-- The media viewer. A <dialog> is a box that pops up over the page;
+       members.js opens it with showModal() and closes it with close(). -->
+  <dialog id="media-viewer" class="media-viewer">
+    <div id="media-view-box" class="media-view-box"></div>
+    <p id="media-view-info" class="muted"></p>
+    <label>
+      Caption
+      <input type="text" id="media-caption" placeholder="optional">
+    </label>
+    <div class="button-row">
+      <button type="button" id="media-save">Save caption</button>
+      <button type="button" id="media-delete" class="danger">Delete</button>
+      <button type="button" id="media-close" class="secondary">Close</button>
+    </div>
+  </dialog>
+
   <!-- Scripts go at the end so the HTML above already exists when they run.
        Order matters: db.js first, because members.js uses it. -->
   <script src="js/app.js"></script>
   <script src="js/db.js"></script>
+  <script src="js/media.js"></script>
   <script src="js/members.js"></script>
 </body>
 </html>
