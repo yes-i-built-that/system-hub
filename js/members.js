@@ -171,6 +171,9 @@ function withDefaults(member) {
     status: member.status || "Active",
     roles: roles,
     color: member.color || "#7c6cf0",
+    // Theme background: "auto", "light", "dark" or "custom" (their own colour).
+    themeMode: member.themeMode || "auto",
+    themeBackground: member.themeBackground || "#2a2433",
   };
   // Every text field: use the saved text, or "" if it doesn't exist yet.
   for (const field of TEXT_FIELDS) {
@@ -310,6 +313,15 @@ function makeTag(text, extraClass) {
   return span;
 }
 
+// ---- Theme background ----
+// The "Background colour" picker only matters when "My own colour" is
+// chosen, so we hide it the rest of the time.
+const backgroundRow = document.getElementById("theme-background-row");
+function updateBackgroundRow() {
+  backgroundRow.hidden = form.elements.themeMode.value !== "custom";
+}
+form.elements.themeMode.addEventListener("change", updateBackgroundRow);
+
 // ---- 3. Saving: add or edit ----
 form.addEventListener("submit", async function (event) {
   // Normally a form reloads the page when submitted. We don't want that.
@@ -329,6 +341,8 @@ form.addEventListener("submit", async function (event) {
     // The role picker isn't a normal input, so we use our own list.
     roles: chosenRoles,
     color: data.get("color"),
+    themeMode: data.get("themeMode"),
+    themeBackground: data.get("themeBackground"),
   };
   for (const field of TEXT_FIELDS) {
     member[field.key] = data.get(field.key).trim();
@@ -337,6 +351,8 @@ form.addEventListener("submit", async function (event) {
   await HubDB.put(STORE, member);
   resetForm();
   renderMembers();
+  // If this member is the one in "Who's here?", show their new colours now.
+  HubTheme.refresh();
 });
 
 // Fill the form with a member's details so they can be changed.
@@ -347,6 +363,9 @@ function startEditing(member) {
   form.elements.age.value = member.age;
   form.elements.status.value = member.status;
   form.elements.color.value = member.color;
+  form.elements.themeMode.value = member.themeMode;
+  form.elements.themeBackground.value = member.themeBackground;
+  updateBackgroundRow();
   for (const field of TEXT_FIELDS) {
     form.elements[field.key].value = member[field.key];
   }
@@ -379,6 +398,7 @@ function resetForm() {
   customRoleInput.value = "";
   customRoleRow.hidden = true;
   renderRolePicker();
+  updateBackgroundRow();
   for (const section of form.querySelectorAll("details")) section.open = false;
   formTitle.textContent = "Add a member";
   saveButton.textContent = "Add member";
@@ -398,6 +418,7 @@ async function deleteMember(member) {
   // If we were editing this member, leave edit mode.
   if (form.elements.id.value === member.id) resetForm();
   renderMembers();
+  HubTheme.refresh(); // takes them out of "Who's here?"
 }
 
 // ---- Start: draw the role picker and the list when the page loads ----

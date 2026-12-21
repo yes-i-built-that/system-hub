@@ -8,12 +8,15 @@
   <title>System Hub</title>
   <!-- One shared stylesheet for every page, so the whole app looks the same. -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
 
   <!-- ===== Home Screen app settings =====
        manifest.json holds the app's name, icons and colours. -->
   <link rel="manifest" href="manifest.json">
   <!-- The colour of the phone's status bar area while the app is open. -->
-  <meta name="theme-color" content="#5b4bd6">
+  <meta name="theme-color" content="#3a3a3a">
   <!-- iPhones use these instead of (or as well as) the manifest. -->
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,5 +45,7 @@
   </main>
 
   <script src="js/app.js"></script>
+  <!-- db.js is needed here too, so the "Who's here?" picker can list members. -->
+  <script src="js/db.js"></script>
 </body>
 </html>

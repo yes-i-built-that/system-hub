@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Members · System Hub</title>
   <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
 
   <!-- ===== Home Screen app settings =====
        manifest.json holds the app's name, icons and colours. -->
   <link rel="manifest" href="manifest.json">
   <!-- The colour of the phone's status bar area while the app is open. -->
-  <meta name="theme-color" content="#5b4bd6">
+  <meta name="theme-color" content="#3a3a3a">
   <!-- iPhones use these instead of (or as well as) the manifest. -->
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -87,6 +90,24 @@
         <label>
           Colour
           <input type="color" name="color" value="#7c6cf0">
+        </label>
+        <p class="hint muted">This is also their theme colour: the top bar and
+          buttons turn this colour when they pick their name in "Who's here?".</p>
+
+        <label>
+          Theme background
+          <select name="themeMode">
+            <option value="auto">Follow the phone (light or dark)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="custom">My own colour</option>
+          </select>
+        </label>
+
+        <!-- Only shown when "My own colour" is picked (members.js does that). -->
+        <label id="theme-background-row" hidden>
+          Background colour
+          <input type="color" name="themeBackground" value="#2a2433">
         </label>
       </fieldset>
 
