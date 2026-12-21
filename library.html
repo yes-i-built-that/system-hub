@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Library</h1>
+  </header>
+
+  <main>
+    <p class="intro">Words we use, guides for new headmates, and things that
+      help. Every page here can be edited or deleted, and anyone can add more.</p>
+
+    <!-- ===== Finding a page =====
+         The section buttons are made by library.js from the SECTIONS list,
+         so adding a section there adds a button here too. -->
+    <nav id="section-tabs" class="chips" aria-label="Library sections"></nav>
+
+    <label class="search">
+      Search
+      <!-- type="search" gives a box with a little × to clear it on phones. -->
+      <input type="search" id="search-input" placeholder="e.g. front, breathing">
+    </label>
+
+    <!-- ===== The pages themselves =====
+         library.js fills this with one group per section. -->
+    <div id="library-list"></div>
+    <p id="empty-message" class="muted" hidden>Nothing here yet.</p>
+
+    <!-- ===== Adding or editing a page =====
+         Inside <details> so it stays out of the way until it's needed.
+         library.js opens it when Edit is pressed. -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add a page</summary>
+
+      <form id="library-form">
+        <!-- Empty when adding; holds the page's id when editing. -->
+        <input type="hidden" name="id">
+
+        <label>
+          Title
+          <input type="text" name="title" required>
+        </label>
+
+        <label>
+          Section
+          <!-- Options are filled in by library.js from SECTIONS. -->
+          <select name="section"></select>
+        </label>
+
+        <label>
+          Text
+          <!-- Line breaks are kept when the page is shown.
+               Web links (starting https://) become tappable. -->
+          <textarea name="text" rows="10"></textarea>
+        </label>
+
+        <label>
+          Written by
+          <!-- Filled in by library.js with the members' names. -->
+          <select name="writtenBy"></select>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add page</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+
+    <!-- If starter pages were deleted by accident, this brings them back.
+         It never touches pages that still exist, so edits are safe. -->
+    <section class="card">
+      <h2>Starter pages</h2>
+      <p class="muted">The Library came with some starter pages to edit. If
+        you deleted one and want it back, this adds back any that are missing.
+        Pages you've changed are left alone.</p>
+      <button type="button" id="restore-starters" class="secondary">Bring back missing starter pages</button>
+      <p id="restore-message" class="muted" hidden></p>
+    </section>
+  </main>
+
+  <!-- Order matters: db.js first, then the starter pages, then the code
+       that uses both. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/library-starters.js"></script>
+  <script src="js/library.js"></script>
+</body>
+</html>
