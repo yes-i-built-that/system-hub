@@ -39,6 +39,13 @@
         </label>
 
         <label>
+          Age
+          <!-- Text, not a number box, so answers like "teen", "7ish" or
+               "ageless" all work. -->
+          <input type="text" name="age" placeholder="e.g. 24, teen, unsure">
+        </label>
+
+        <label>
           Status
           <!-- A <select> is a drop-down. The first <option> is the default. -->
           <select name="status">
@@ -49,27 +56,59 @@
           </select>
         </label>
 
-        <!-- Role can have more than one answer, so it's a set of checkboxes.
-             members.js fills these in from the ROLES list, so to add a new
-             role you only change that list. -->
+        <!-- Roles: pick from the drop-down to add a role. Chosen roles show
+             as tags underneath, each with an × to remove it.
+             members.js fills in the drop-down's options. -->
         <div class="field">
-          <span class="field-label">Role</span>
-          <div id="role-options" class="chip-options"></div>
+          <label for="role-select" class="field-label">Roles</label>
+          <select id="role-select"></select>
+
+          <!-- Shown only after choosing "Custom role…". -->
+          <div id="custom-role-row" class="inline-row" hidden>
+            <input type="text" id="custom-role-input" placeholder="Type a role">
+            <button type="button" id="add-custom-role">Add</button>
+          </div>
+
+          <div id="chosen-roles" class="tags"></div>
         </div>
 
         <label>
           Colour
           <input type="color" name="color" value="#7c6cf0">
         </label>
+      </fieldset>
+
+      <!-- <details> makes a section you can open and close.
+           These are optional, so they start closed to keep the form short. -->
+      <details>
+        <summary>Personality</summary>
+
+        <label>
+          Traits
+          <textarea name="traits" rows="2"></textarea>
+        </label>
+
+        <label>
+          Communication style
+          <textarea name="communicationStyle" rows="2" placeholder="e.g. prefers texting, short sentences, needs time to answer"></textarea>
+        </label>
+
+        <label>
+          Likes
+          <textarea name="likes" rows="2"></textarea>
+        </label>
+
+        <label>
+          Dislikes
+          <textarea name="dislikes" rows="2"></textarea>
+        </label>
 
         <label>
           Aesthetic
           <textarea name="aesthetic" rows="2" placeholder="vibes, styles, images"></textarea>
         </label>
-      </fieldset>
+      </details>
 
-      <!-- <details> makes a section you can open and close.
-           These are optional, so they start closed to keep the form short. -->
       <details>
         <summary>Comfort and sensory</summary>
 
@@ -86,6 +125,20 @@
         <label>
           Sensory avoids
           <textarea name="sensoryAvoids" rows="2"></textarea>
+        </label>
+      </details>
+
+      <details>
+        <summary>Triggers</summary>
+
+        <label>
+          Positive triggers
+          <textarea name="positiveTriggers" rows="2" placeholder="things that help them come forward or feel good"></textarea>
+        </label>
+
+        <label>
+          Negative triggers
+          <textarea name="negativeTriggers" rows="2" placeholder="things to avoid around them"></textarea>
         </label>
       </details>
 

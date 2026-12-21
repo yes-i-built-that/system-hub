@@ -24,6 +24,10 @@
 /* Make sizing predictable: padding counts inside an element's width. */
 * { box-sizing: border-box; }
 
+/* Anything with the "hidden" attribute stays hidden, even if another rule
+   below gives it a display value (like display: flex). */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
@@ -175,27 +179,23 @@ summary::-webkit-details-marker { display: none; }
 summary::before { content: "▸"; margin-right: 0.4rem; }
 details[open] > summary::before { content: "▾"; }
 
-/* Role checkboxes shown as tappable "chips" */
+/* Role picker */
 .field { margin-bottom: 0.75rem; }
 .field-label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
-.chip-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--muted);
-  border-radius: 999px;       /* fully rounded ends */
-  font-weight: normal;
-  cursor: pointer;
+.inline-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.inline-row input { margin-top: 0; }
+/* The small × on each chosen role */
+.tag-remove {
+  min-height: 0;
+  margin-left: 0.3rem;
+  padding: 0 0.35rem;
+  background: none;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
 }
-/* :has() lets us style the chip when the checkbox inside it is ticked. */
-.chip:has(input:checked) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-}
+#chosen-roles { margin-top: 0.5rem; }
+#chosen-roles .tag { display: inline-flex; align-items: center; padding: 0.25rem 0.4rem 0.25rem 0.7rem; font-size: 0.95rem; }
 
 /* Member cards */
 .member { border-left: 6px solid transparent; }

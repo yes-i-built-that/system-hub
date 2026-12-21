@@ -69,6 +69,29 @@ New things this step teaches (all in `members.html` and `js/members.js`):
   anything missing when they're loaded. The old single "role" text is turned
   into the new list of roles, and kept even if it isn't one of the `ROLES`.
 
+## Step 3: more fields and a role drop-down
+
+New fields: age, traits, communication style, likes, dislikes, and positive
+and negative triggers. Age is a text box rather than a number box, so
+answers like "teen" or "ageless" work.
+
+Roles are now picked from a drop-down. Chosen roles show as tags with an
+× to remove them. "Custom role…" at the bottom of the list lets you type
+any role.
+
+How it works, in `js/members.js`:
+
+- **`chosenRoles`** is a list (an "array") the page keeps while the form
+  is open. Picking from the drop-down adds to it, × removes from it, and
+  Save stores it on the member.
+- **Custom roles are remembered without a new database store.** Every time
+  the list is drawn, `updateRoleChoices()` looks through all members for
+  roles that aren't in `ROLES` and adds them to the drop-down. So once one
+  member has "Gatekeeper", everyone can pick it.
+- **`[hidden] { display: none !important; }`** in the CSS: the `hidden`
+  attribute only works if no other CSS rule gives the element a `display`
+  value. This line makes `hidden` always win.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way

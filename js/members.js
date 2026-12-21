@@ -9,27 +9,40 @@
 
 const STORE = "members";
 
-// The choices for Role. Edit this list to add, remove or rename roles;
-// the checkboxes on the page are built from it.
+// The built-in choices for Role. Edit this list to add, remove or rename
+// roles; the drop-down is built from it. Custom roles that anyone adds are
+// remembered too (see roleChoices below), so they don't need to go here.
 const ROLES = [
   "Host",
-  "Carer",
+  "Co-host",
   "Protector",
-  "Syskid",
-  "Nonhuman",
+  "Introject",
+  "Nonhuman alter",
+  "Trauma holder",
+  "Regressor",
   "Prosecutor",
   "Persecutor",
-  "Trauma holder",
 ];
+
+// A special value for the "Custom role…" option, so we can tell it apart
+// from a real role.
+const CUSTOM = "__custom__";
 
 // The longer text fields, with the label to show for each one.
 // Keeping them in a list means the form-filling and card-drawing code
 // can loop over them instead of repeating itself five times.
+// They're shown under "More" on each card in this order.
 const TEXT_FIELDS = [
+  { key: "traits", label: "Traits" },
+  { key: "communicationStyle", label: "Communication style" },
+  { key: "likes", label: "Likes" },
+  { key: "dislikes", label: "Dislikes" },
   { key: "aesthetic", label: "Aesthetic" },
   { key: "comfortItems", label: "Comfort items" },
   { key: "sensoryLikes", label: "Sensory likes" },
   { key: "sensoryAvoids", label: "Sensory avoids" },
+  { key: "positiveTriggers", label: "Positive triggers" },
+  { key: "negativeTriggers", label: "Negative triggers" },
   { key: "notes", label: "Notes" },
 ];
 
@@ -39,26 +52,106 @@ const form = document.getElementById("member-form");
 const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
-const roleOptions = document.getElementById("role-options");
+const roleSelect = document.getElementById("role-select");
+const customRoleRow = document.getElementById("custom-role-row");
+const customRoleInput = document.getElementById("custom-role-input");
+const addCustomRoleButton = document.getElementById("add-custom-role");
+const chosenRolesBox = document.getElementById("chosen-roles");
 const list = document.getElementById("member-list");
 const fusedSection = document.getElementById("fused-section");
 const fusedList = document.getElementById("fused-list");
 const emptyMessage = document.getElementById("empty-message");
 
-// Build one checkbox per role. Each looks like:
-//   <label class="chip"><input type="checkbox" name="roles" value="Host"> Host</label>
-// They all share name="roles", so FormData can collect every ticked one.
-for (const role of ROLES) {
-  const label = document.createElement("label");
-  label.className = "chip";
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.name = "roles";
-  box.value = role;
-  label.appendChild(box);
-  label.appendChild(document.createTextNode(" " + role));
-  roleOptions.appendChild(label);
+// ---- The role picker ----
+// "Variables" that remember things while the page is open:
+let chosenRoles = [];        // roles picked for the member in the form
+let roleChoices = ROLES;     // everything the drop-down offers
+
+// Work out the drop-down's choices: the built-in ROLES, plus any custom
+// role that any saved member has. That's how custom roles are "remembered":
+// once a member has one, it shows up in the list for everyone.
+function updateRoleChoices(members) {
+  const custom = [];
+  for (const member of members) {
+    for (const role of member.roles) {
+      if (!ROLES.includes(role) && !custom.includes(role)) custom.push(role);
+    }
+  }
+  custom.sort(function (a, b) { return a.localeCompare(b); });
+  roleChoices = ROLES.concat(custom);
+  renderRolePicker();
 }
+
+// Redraw the drop-down and the chosen-role tags.
+function renderRolePicker() {
+  roleSelect.innerHTML = "";
+  roleSelect.appendChild(makeOption("", "Add a role…"));
+  for (const role of roleChoices) {
+    // Roles already chosen are left out, so you can't add one twice.
+    if (!chosenRoles.includes(role)) roleSelect.appendChild(makeOption(role, role));
+  }
+  roleSelect.appendChild(makeOption(CUSTOM, "Custom role…"));
+
+  chosenRolesBox.innerHTML = "";
+  for (const role of chosenRoles) {
+    const tag = makeTag(role);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "tag-remove";
+    remove.textContent = "×";
+    // Screen readers read this label instead of just "×".
+    remove.setAttribute("aria-label", "Remove " + role);
+    remove.addEventListener("click", function () {
+      chosenRoles = chosenRoles.filter(function (r) { return r !== role; });
+      renderRolePicker();
+    });
+    tag.appendChild(remove);
+    chosenRolesBox.appendChild(tag);
+  }
+}
+
+function makeOption(value, text) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = text;
+  return option;
+}
+
+// Add a role to the member in the form (ignoring blanks and repeats).
+function addRole(role) {
+  role = role.trim();
+  if (role === "" || chosenRoles.includes(role)) return;
+  chosenRoles.push(role);
+  renderRolePicker();
+}
+
+// "change" fires when someone picks something in the drop-down.
+roleSelect.addEventListener("change", function () {
+  if (roleSelect.value === CUSTOM) {
+    customRoleRow.hidden = false;
+    customRoleInput.focus();
+    roleSelect.value = "";
+  } else if (roleSelect.value !== "") {
+    addRole(roleSelect.value);
+  }
+});
+
+function addCustomRole() {
+  addRole(customRoleInput.value);
+  customRoleInput.value = "";
+  customRoleRow.hidden = true;
+}
+
+addCustomRoleButton.addEventListener("click", addCustomRole);
+
+// Pressing Enter in the custom role box would normally submit the whole
+// form. Here we make it add the role instead.
+customRoleInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    addCustomRole();
+  }
+});
 
 // ---- Old records ----
 // IndexedDB doesn't have a fixed list of columns. Each record is just an
@@ -70,19 +163,20 @@ function withDefaults(member) {
   let roles = member.roles;
   if (!roles) roles = member.role ? [member.role] : [];
 
-  return {
+  const full = {
     id: member.id,
     name: member.name || "",
     pronouns: member.pronouns || "",
+    age: member.age || "",
     status: member.status || "Active",
     roles: roles,
     color: member.color || "#7c6cf0",
-    aesthetic: member.aesthetic || "",
-    comfortItems: member.comfortItems || "",
-    sensoryLikes: member.sensoryLikes || "",
-    sensoryAvoids: member.sensoryAvoids || "",
-    notes: member.notes || "",
   };
+  // Every text field: use the saved text, or "" if it doesn't exist yet.
+  for (const field of TEXT_FIELDS) {
+    full[field.key] = member[field.key] || "";
+  }
+  return full;
 }
 
 // ---- 2. Draw the lists of members ----
@@ -90,6 +184,7 @@ async function renderMembers() {
   // "await" pauses here until the database answers.
   const saved = await HubDB.getAll(STORE);
   const members = saved.map(withDefaults);
+  updateRoleChoices(members);
 
   // Sort alphabetically by name so the order is predictable.
   members.sort(function (a, b) {
@@ -140,8 +235,10 @@ function buildMemberItem(member) {
   }
   info.appendChild(heading);
 
-  if (member.pronouns) {
-    info.appendChild(makeLine(member.pronouns, "muted"));
+  // Pronouns and age on one line, e.g. "they/them · 24".
+  const subtitle = [member.pronouns, member.age].filter(Boolean).join(" · ");
+  if (subtitle) {
+    info.appendChild(makeLine(subtitle, "muted"));
   }
 
   // Role tags.
@@ -227,9 +324,10 @@ form.addEventListener("submit", async function (event) {
     id: data.get("id") || crypto.randomUUID(),
     name: data.get("name").trim(),
     pronouns: data.get("pronouns").trim(),
+    age: data.get("age").trim(),
     status: data.get("status"),
-    // getAll (not get) because several checkboxes share the name "roles".
-    roles: data.getAll("roles"),
+    // The role picker isn't a normal input, so we use our own list.
+    roles: chosenRoles,
     color: data.get("color"),
   };
   for (const field of TEXT_FIELDS) {
@@ -246,22 +344,17 @@ function startEditing(member) {
   form.elements.id.value = member.id;
   form.elements.name.value = member.name;
   form.elements.pronouns.value = member.pronouns;
+  form.elements.age.value = member.age;
   form.elements.status.value = member.status;
   form.elements.color.value = member.color;
   for (const field of TEXT_FIELDS) {
     form.elements[field.key].value = member[field.key];
   }
 
-  // Tick the boxes for this member's roles, untick the rest.
-  for (const box of roleOptions.querySelectorAll("input")) {
-    box.checked = member.roles.includes(box.value);
-  }
-
-  // A role from the old free-text field that isn't in ROLES has no checkbox,
-  // so it would be lost on save. Add a checkbox for it so it's kept.
-  for (const role of member.roles) {
-    if (!ROLES.includes(role)) addExtraRole(role);
-  }
+  // Copy the roles (slice makes a copy, so changing the form doesn't
+  // change the member until Save is pressed).
+  chosenRoles = member.roles.slice();
+  renderRolePicker();
 
   // Open the collapsible sections that have something in them.
   for (const section of form.querySelectorAll("details")) {
@@ -278,24 +371,14 @@ function startEditing(member) {
   form.scrollIntoView({ behavior: "smooth" });
 }
 
-function addExtraRole(role) {
-  const label = document.createElement("label");
-  label.className = "chip extra-role";
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.name = "roles";
-  box.value = role;
-  box.checked = true;
-  label.appendChild(box);
-  label.appendChild(document.createTextNode(" " + role));
-  roleOptions.appendChild(label);
-}
-
 // Put the form back to "add" mode.
 function resetForm() {
   form.reset(); // clears every input back to its starting value
   form.elements.id.value = "";
-  for (const extra of roleOptions.querySelectorAll(".extra-role")) extra.remove();
+  chosenRoles = [];
+  customRoleInput.value = "";
+  customRoleRow.hidden = true;
+  renderRolePicker();
   for (const section of form.querySelectorAll("details")) section.open = false;
   formTitle.textContent = "Add a member";
   saveButton.textContent = "Add member";
@@ -317,5 +400,6 @@ async function deleteMember(member) {
   renderMembers();
 }
 
-// ---- Start: draw the list when the page loads ----
+// ---- Start: draw the role picker and the list when the page loads ----
+renderRolePicker();
 renderMembers();
