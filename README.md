@@ -1,4 +1,4 @@
-# System Hub — how it's built (step 1: folders + Members)
+# System Hub — how it's built
 
 ## The folder structure
 
@@ -46,6 +46,28 @@ new `.js` file. Lists will be `lists.html` + `js/lists.js`, and so on.
 
 Every file is full of comments explaining each line. Reading `members.js`
 top to bottom is the best next step.
+
+## Step 2: fuller member profiles
+
+The Members form now has the same fields as the Members database in the
+Notion hub: name, pronouns, status, role, colour, aesthetic, comfort items,
+sensory likes, sensory avoids and notes. Fused members show in their own
+section at the bottom, like the "Fused" view in Notion.
+
+New things this step teaches (all in `members.html` and `js/members.js`):
+
+- **`<select>`** is a drop-down (Status). **Checkboxes** let you pick more
+  than one (Role). They all share `name="roles"`, so `FormData.getAll("roles")`
+  collects every ticked one into a list.
+- **`<details>` / `<summary>`** make a section you can tap to open and close,
+  with no JavaScript at all. The optional fields and each card's "More" use it.
+- **Lists of settings at the top of the file** (`ROLES`, `TEXT_FIELDS`).
+  To add a role, add it to `ROLES` and the checkbox appears on its own.
+- **No database change was needed.** IndexedDB doesn't have fixed columns;
+  each member is just an object, so new fields can simply be added. Members
+  saved earlier don't have the new fields, so `withDefaults()` fills in
+  anything missing when they're loaded. The old single "role" text is turned
+  into the new list of roles, and kept even if it isn't one of the `ROLES`.
 
 ## Try it yourself
 

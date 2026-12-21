@@ -15,38 +15,87 @@
 
   <main>
     <!-- The form for adding a member, or editing one.
-         Each input has a "name" so the JavaScript can read it. -->
+         Each input has a "name" so the JavaScript can read it.
+         The fields match the Members database in the Notion hub. -->
     <form id="member-form" class="card">
       <h2 id="form-title">Add a member</h2>
 
       <!-- Hidden field: empty when adding, holds the member's id when editing. -->
       <input type="hidden" name="id">
 
-      <label>
-        Name
-        <!-- "required" means the browser won't submit the form if this is empty. -->
-        <input type="text" name="name" required>
-      </label>
+      <!-- <fieldset> groups related inputs; <legend> is the group's title. -->
+      <fieldset>
+        <legend>Basics</legend>
 
-      <label>
-        Pronouns
-        <input type="text" name="pronouns" placeholder="e.g. she/her, they/them">
-      </label>
+        <label>
+          Name
+          <!-- "required" means the browser won't submit the form if this is empty. -->
+          <input type="text" name="name" required>
+        </label>
 
-      <label>
-        Role
-        <input type="text" name="role" placeholder="optional">
-      </label>
+        <label>
+          Pronouns
+          <input type="text" name="pronouns" placeholder="e.g. she/her, they/them">
+        </label>
 
-      <label>
-        Colour
-        <input type="color" name="color" value="#7c6cf0">
-      </label>
+        <label>
+          Status
+          <!-- A <select> is a drop-down. The first <option> is the default. -->
+          <select name="status">
+            <option>Active</option>
+            <option>Fronts less</option>
+            <option>Dormant</option>
+            <option>Fused</option>
+          </select>
+        </label>
 
-      <label>
-        Notes
-        <textarea name="notes" rows="3"></textarea>
-      </label>
+        <!-- Role can have more than one answer, so it's a set of checkboxes.
+             members.js fills these in from the ROLES list, so to add a new
+             role you only change that list. -->
+        <div class="field">
+          <span class="field-label">Role</span>
+          <div id="role-options" class="chip-options"></div>
+        </div>
+
+        <label>
+          Colour
+          <input type="color" name="color" value="#7c6cf0">
+        </label>
+
+        <label>
+          Aesthetic
+          <textarea name="aesthetic" rows="2" placeholder="vibes, styles, images"></textarea>
+        </label>
+      </fieldset>
+
+      <!-- <details> makes a section you can open and close.
+           These are optional, so they start closed to keep the form short. -->
+      <details>
+        <summary>Comfort and sensory</summary>
+
+        <label>
+          Comfort items
+          <textarea name="comfortItems" rows="2"></textarea>
+        </label>
+
+        <label>
+          Sensory likes
+          <textarea name="sensoryLikes" rows="2"></textarea>
+        </label>
+
+        <label>
+          Sensory avoids
+          <textarea name="sensoryAvoids" rows="2"></textarea>
+        </label>
+      </details>
+
+      <details>
+        <summary>Notes</summary>
+        <label>
+          Notes
+          <textarea name="notes" rows="4"></textarea>
+        </label>
+      </details>
 
       <div class="button-row">
         <button type="submit" id="save-button">Add member</button>
@@ -55,11 +104,17 @@
       </div>
     </form>
 
-    <!-- The list of saved members. JavaScript fills this in. -->
+    <!-- The list of members. JavaScript fills these in. -->
     <section>
       <h2>Everyone</h2>
       <p id="empty-message" class="muted">No members yet. Add the first one above.</p>
       <ul id="member-list" class="member-list"></ul>
+    </section>
+
+    <!-- Fused members get their own section, like the "Fused" view in Notion. -->
+    <section id="fused-section" hidden>
+      <h2>Fused</h2>
+      <ul id="fused-list" class="member-list"></ul>
     </section>
   </main>
 

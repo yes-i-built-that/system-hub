@@ -135,3 +135,82 @@ button.danger { background: var(--danger); }
 .member-info p { margin: 0.15rem 0; }
 .member .button-row { margin-top: 0.5rem; }
 .member button { min-height: 36px; font-size: 0.9rem; }
+
+/* ===== Added for the fuller Members form ===== */
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 0.5rem;
+}
+legend {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Collapsible sections in the form */
+details { margin-bottom: 0.75rem; }
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.5rem 0;
+  min-height: 44px;           /* easy to tap */
+  display: flex;
+  align-items: center;
+  list-style: none;           /* we draw our own arrow below */
+}
+summary::-webkit-details-marker { display: none; }
+/* A small arrow that points down when the section is open. */
+summary::before { content: "▸"; margin-right: 0.4rem; }
+details[open] > summary::before { content: "▾"; }
+
+/* Role checkboxes shown as tappable "chips" */
+.field { margin-bottom: 0.75rem; }
+.field-label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.chip-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--muted);
+  border-radius: 999px;       /* fully rounded ends */
+  font-weight: normal;
+  cursor: pointer;
+}
+/* :has() lets us style the chip when the checkbox inside it is ticked. */
+.chip:has(input:checked) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* Member cards */
+.member { border-left: 6px solid transparent; }
+.member-heading { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.3rem 0; }
+.tag {
+  font-size: 0.85rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--muted);
+}
+.status-tag { font-style: italic; }
+.member-more { margin: 0.3rem 0 0; }
+.member-more summary { font-weight: 600; color: var(--accent); }
+.member-more h4 { margin: 0.5rem 0 0; font-size: 0.95rem; }
+/* Keep the line breaks people type in their notes. */
+.pre-line { white-space: pre-line; }
