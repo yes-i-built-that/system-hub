@@ -456,6 +456,36 @@ New things this step teaches:
 - **One function for many buttons.** `makeChip()` builds every tab button on
   the page; the two rows just give it different labels and click actions.
 
+## Member media (photos, videos, audio)
+
+Every member card has a **Media** section. Tap it, then "Add photos,
+videos or audio" to pick files from the phone. Tap a preview to see it
+full size, add a caption, or delete it.
+
+How it works (`js/media.js`, plus the "Media" part of `js/members.js`):
+
+- **Files are copied into the app.** IndexedDB can store real files, which
+  the browser calls *Blobs*. They go in a new store called `media`, one
+  record per file, with the `memberId` of the member it belongs to. Like
+  everything else, they stay on this phone and are never uploaded.
+- **Showing a Blob.** An `<img>` needs a web address, so
+  `URL.createObjectURL(blob)` makes a temporary one that only works inside
+  this app. Each one uses memory until it's freed with `revokeObjectURL`,
+  so the page frees them every time it redraws.
+- **The viewer is a `<dialog>`**, the browser's built-in pop-up box.
+  `showModal()` opens it and dims the page behind it.
+- **Backups include media.** A backup is a text file, so each Blob is
+  written as a *data URL* (the file's bytes as text, starting
+  `data:image/jpeg;base64,`) and turned back into a Blob when loaded.
+  This works for any store, so other pages can save files too.
+- **Asking to keep storage.** The first time media is added, the app calls
+  `navigator.storage.persist()`, which asks the browser not to clear the
+  app's data when the phone is low on space.
+
+Things to know: big videos take up a lot of space on the phone and make
+backup files big and slow, so the app asks before adding anything over
+50 MB. Deleting a member also deletes their media (it asks first).
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way

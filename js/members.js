@@ -184,9 +184,27 @@ function withDefaults(member) {
 }
 
 // ---- 2. Draw the lists of members ----
+
+// Photos shown on the page need a temporary web address made with
+// URL.createObjectURL. Each one uses memory until it's "revoked", so we
+// remember them all here and free them every time the list is redrawn.
+let mediaURLs = [];
+
 async function renderMembers() {
   // "await" pauses here until the database answers.
   const saved = await HubDB.getAll(STORE);
+
+  // Get all media once and sort it into a list per member:
+  //   { "member-id-1": [record, record], "member-id-2": [record] }
+  for (const url of mediaURLs) URL.revokeObjectURL(url);
+  mediaURLs = [];
+  const mediaByMember = {};
+  const allMedia = await HubDB.getAll(MEDIA_STORE);
+  allMedia.sort(function (a, b) { return a.addedAt.localeCompare(b.addedAt); });
+  for (const record of allMedia) {
+    if (!mediaByMember[record.memberId]) mediaByMember[record.memberId] = [];
+    mediaByMember[record.memberId].push(record);
+  }
   const members = saved.map(withDefaults);
   updateRoleChoices(members);
 
@@ -205,15 +223,19 @@ async function renderMembers() {
   emptyMessage.hidden = others.length > 0;
   fusedSection.hidden = fused.length === 0;
 
-  for (const member of others) list.appendChild(buildMemberItem(member));
-  for (const member of fused) fusedList.appendChild(buildMemberItem(member));
+  for (const member of others) {
+    list.appendChild(buildMemberItem(member, mediaByMember[member.id] || []));
+  }
+  for (const member of fused) {
+    fusedList.appendChild(buildMemberItem(member, mediaByMember[member.id] || []));
+  }
 }
 
 // Build the <li> for one member.
 // We use textContent (not innerHTML) for anything a person typed.
 // That way, if a name contains < or >, it shows as text instead of
 // being treated as HTML. It's a good safety habit.
-function buildMemberItem(member) {
+function buildMemberItem(member, media) {
   const li = document.createElement("li");
   li.className = "member";
   // A coloured stripe down the left edge in the member's colour.
@@ -272,6 +294,8 @@ function buildMemberItem(member) {
     info.appendChild(more);
   }
 
+  info.appendChild(buildMediaSection(member, media));
+
   const buttons = document.createElement("div");
   buttons.className = "button-row";
 
@@ -313,6 +337,181 @@ function makeTag(text, extraClass) {
   span.textContent = text;
   return span;
 }
+
+// ---- Media: photos, videos and audio ----
+
+// The "Media" part of a member's card: a grid of small previews and an
+// "Add" button. It's a <details>, so it stays folded until tapped.
+function buildMediaSection(member, media) {
+  const section = document.createElement("details");
+  section.className = "member-more member-media";
+  // Stay open after adding or deleting, so the person sees the change.
+  section.open = openMediaFor === member.id;
+
+  const summary = document.createElement("summary");
+  summary.textContent = media.length ? "Media (" + media.length + ")" : "Media";
+  section.appendChild(summary);
+
+  if (media.length) {
+    const grid = document.createElement("div");
+    grid.className = "media-grid";
+    for (const record of media) grid.appendChild(buildThumbnail(record, member));
+    section.appendChild(grid);
+  }
+
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.className = "secondary";
+  addButton.textContent = "Add photos, videos or audio";
+  addButton.addEventListener("click", function () {
+    // Remember who we're adding for, then open the phone's file picker.
+    // What happens next is in the "change" listener below.
+    addingMediaFor = member;
+    mediaInput.click();
+  });
+  section.appendChild(addButton);
+  return section;
+}
+
+// One small preview. Tapping it opens the viewer.
+function buildThumbnail(record, member) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "media-thumb";
+  const kind = HubMedia.kind(record);
+  button.setAttribute("aria-label", "Open " + kind + (record.caption ? ": " + record.caption : ""));
+
+  if (kind === "image" || kind === "video") {
+    const url = URL.createObjectURL(record.blob);
+    mediaURLs.push(url);
+    const preview = document.createElement(kind === "image" ? "img" : "video");
+    preview.src = url;
+    if (kind === "image") preview.alt = record.caption || "";
+    // For a video, load just enough to show its first frame.
+    if (kind === "video") { preview.muted = true; preview.preload = "metadata"; }
+    button.appendChild(preview);
+    if (kind === "video") button.appendChild(makeBadge("▶"));
+  } else {
+    // Audio and other files get a symbol and the file's name.
+    button.classList.add("media-thumb-file");
+    button.appendChild(makeBadge(kind === "audio" ? "♪" : "📄"));
+    const name = document.createElement("span");
+    name.className = "media-thumb-name";
+    name.textContent = record.caption || record.name;
+    button.appendChild(name);
+  }
+
+  button.addEventListener("click", function () { openViewer(record, member); });
+  return button;
+}
+
+function makeBadge(text) {
+  const span = document.createElement("span");
+  span.className = "media-badge";
+  span.textContent = text;
+  return span;
+}
+
+// ---- Adding media ----
+const mediaInput = document.getElementById("media-input");
+let addingMediaFor = null;  // the member whose "Add" button was tapped
+let openMediaFor = null;    // the member whose Media section stays open
+
+// Anything bigger than this gets a "are you sure?" first. Big videos fill
+// up the phone's storage and make backup files slow to save.
+const BIG_FILE = 50 * 1024 * 1024; // 50 MB
+
+mediaInput.addEventListener("change", async function () {
+  const files = Array.from(mediaInput.files);
+  const member = addingMediaFor;
+  mediaInput.value = ""; // so picking the same file again still works
+  if (!member || files.length === 0) return;
+
+  for (const file of files) {
+    if (file.size > BIG_FILE) {
+      const ok = confirm(file.name + " is " + HubMedia.sizeText(file.size) + ". Big files fill up the phone and make backups slow. Add it anyway?");
+      if (!ok) continue;
+    }
+    try {
+      await HubMedia.add(file, member.id);
+    } catch (error) {
+      // Usually this means the phone is out of space.
+      alert("Couldn't save " + file.name + ". (" + error.message + ")");
+    }
+  }
+  openMediaFor = member.id;
+  renderMembers();
+});
+
+// ---- The viewer ----
+const viewer = document.getElementById("media-viewer");
+const viewBox = document.getElementById("media-view-box");
+const viewInfo = document.getElementById("media-view-info");
+const captionInput = document.getElementById("media-caption");
+let viewing = null;     // the record shown in the viewer
+let viewingURL = null;  // its temporary address, freed on close
+
+function openViewer(record, member) {
+  viewing = record;
+  viewingURL = URL.createObjectURL(record.blob);
+  viewBox.innerHTML = "";
+
+  const kind = HubMedia.kind(record);
+  let element;
+  if (kind === "image") {
+    element = document.createElement("img");
+    element.alt = record.caption || "";
+  } else if (kind === "video" || kind === "audio") {
+    element = document.createElement(kind);
+    element.controls = true;        // show play / pause / volume
+    element.playsInline = true;     // on iPhone, play here, not full screen
+  } else {
+    element = document.createElement("a");
+    element.textContent = "Open " + record.name;
+    element.download = record.name;
+    element.href = viewingURL;
+  }
+  if (kind !== "file") element.src = viewingURL;
+  viewBox.appendChild(element);
+
+  viewInfo.textContent = member.name + " · " + record.name + " · " +
+    HubMedia.sizeText(record.blob.size) + " · added " +
+    new Date(record.addedAt).toLocaleDateString();
+  captionInput.value = record.caption;
+  viewer.showModal();
+}
+
+function closeViewer() {
+  viewer.close();
+}
+
+// "close" fires however the viewer closes (button, or Escape on a
+// keyboard), so the clean-up lives here.
+viewer.addEventListener("close", function () {
+  viewBox.innerHTML = ""; // stops any video or audio that's playing
+  if (viewingURL) URL.revokeObjectURL(viewingURL);
+  viewingURL = null;
+  viewing = null;
+});
+
+document.getElementById("media-close").addEventListener("click", closeViewer);
+
+document.getElementById("media-save").addEventListener("click", async function () {
+  viewing.caption = captionInput.value.trim();
+  await HubDB.put(MEDIA_STORE, viewing);
+  openMediaFor = viewing.memberId;
+  closeViewer();
+  renderMembers();
+});
+
+document.getElementById("media-delete").addEventListener("click", async function () {
+  const sure = confirm("Delete this from the app? This can't be undone. (It isn't deleted from your camera roll.)");
+  if (!sure) return;
+  await HubDB.remove(MEDIA_STORE, viewing.id);
+  openMediaFor = viewing.memberId;
+  closeViewer();
+  renderMembers();
+});
 
 // ---- Theme background ----
 // The "Background colour" picker only matters when "My own colour" is
@@ -411,10 +610,13 @@ cancelButton.addEventListener("click", resetForm);
 // ---- 4. Deleting ----
 async function deleteMember(member) {
   // confirm() shows an OK/Cancel box. Deleting can't be undone, so we ask.
-  const sure = confirm("Delete " + member.name + "? This can't be undone.");
+  const media = await HubMedia.forMember(member.id);
+  const extra = media.length ? " Their " + media.length + " photo/media file(s) will be deleted too." : "";
+  const sure = confirm("Delete " + member.name + "? This can't be undone." + extra);
   if (!sure) return;
 
   await HubDB.remove(STORE, member.id);
+  for (const record of media) await HubDB.remove(MEDIA_STORE, record.id);
 
   // If we were editing this member, leave edit mode.
   if (form.elements.id.value === member.id) resetForm();
