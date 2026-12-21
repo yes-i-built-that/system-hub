@@ -302,3 +302,63 @@ input[type="search"] {
 /* The "Add a page" box: the title acts as the button to open it. */
 #form-box > summary { font-size: 1.15rem; }
 #form-box[open] > summary { margin-bottom: 0.5rem; }
+
+/* ===== Closet page ===== */
+/* Tick boxes with their text on the same line ("Shared", member names). */
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+  min-height: 44px;            /* easy to tap */
+  margin-bottom: 0;
+}
+label.check input { width: 1.3rem; height: 1.3rem; margin: 0; }
+/* Member tick boxes sit in two columns on a phone, more on wider screens. */
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+/* A small circle in a member's colour. */
+.dot { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; flex: none; margin-right: 0.3rem; }
+.chosen-tags { margin-top: 0.5rem; }
+.chosen-tags .tag { display: inline-flex; align-items: center; padding: 0.25rem 0.4rem 0.25rem 0.7rem; font-size: 0.95rem; }
+.closet-info .tag { display: inline-flex; align-items: center; }
+
+/* Each item is a card: photo on the left (if there is one), text on the right. */
+.closet-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.closet-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--card);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+}
+.closet-photo {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  object-fit: cover;           /* fill the square without stretching */
+  border-radius: 8px;
+}
+.closet-info { flex: 1; min-width: 0; }
+.closet-name { margin: 0; font-size: 1.1rem; }
+.closet-info p { margin: 0.15rem 0; }
+.closet-item .button-row { margin-top: 0.5rem; }
+.closet-item button { min-height: 36px; font-size: 0.9rem; }
+.photo-preview-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+.shared-tag { font-weight: 600; }
+/* Sensory tags get a coloured edge, like the Notion colours (green/yellow/red). */
+.sensory-yes { border-color: #3c9a5f; }
+.sensory-sometimes { border-color: #c9a227; }
+.sensory-no { border-color: var(--danger); }
+
+/* ===== Support page ===== */
+/* A tick box with its words next to it, instead of on the line above. */
+.check-row { display: flex; align-items: center; gap: 0.6rem; font-weight: normal; min-height: 44px; margin: 0; }
+.check-row input { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0; }
+/* "Use when" sits on its own line under a plan's title. */
+.support-plan > summary { flex-wrap: wrap; }
+.use-when { flex-basis: 100%; padding-left: 1.1rem; font-weight: normal; font-size: 0.9rem; color: var(--muted); }
+/* Routine steps: crossed out once ticked. :has() means "contains". */
+.steps { padding-left: 1.4rem; margin: 0.5rem 0 0.75rem; }
+.steps label:has(input:checked) span { text-decoration: line-through; color: var(--muted); }

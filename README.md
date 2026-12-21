@@ -263,6 +263,80 @@ New things this step teaches:
 - **A page's own stylesheet.** `css/lists.css` holds the styles only this
   page uses, so `styles.css` stays shared and tidy.
 
+## The Closet
+
+Home → Closet. Every piece of clothing (and dog gear!) gets a card with who
+wears it, its colour, aesthetic, whether it's sensory-safe, its condition,
+where it's kept, notes, and an optional photo. The fields match the Closet
+database in the Notion hub.
+
+- **Whose is it?** Tick one or more members under **Worn by**, or tick
+  **Shared** if anyone can wear it. New items start ticked for whoever is
+  picked in "Who's here?", which saves a tap.
+- **Finding things.** The top row of buttons is *whose*: **Everyone's**,
+  **Shared**, or a member. Picking a member shows their clothes *and* the
+  shared ones, since the question is usually "what can I wear?". The second
+  row is the category (Top, Bottom, Outerwear, Shoes, Accessory, Cosplay,
+  Dog gear). **Search** looks through every field, including names.
+- **Aesthetic** works like Roles on the Members page: pick from Cozy,
+  Cottagecore, Techwear, Alt, Kidcore, or add your own with "Custom…".
+- **Photos** can be taken with the camera or picked from the library.
+  Closet items (photos included) are in backups automatically.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` went to 4 and
+  `onupgradeneeded` adds a `closet` store. Members and Library pages stay put.
+- **Tick boxes that share a name.** Every member box is called `wornBy`, and
+  `FormData.getAll("wornBy")` returns all the ticked ones as a list.
+- **Shrinking photos with a `<canvas>`.** `shrinkPhoto()` in `closet.js`
+  draws the photo at most 800px wide and saves it as JPEG text (a *data
+  URL*). A phone photo goes from a few MB to about 100 KB, and because it's
+  text it fits straight into backup files.
+- **A gotcha worth knowing:** the item's name box is called `name`, not
+  `item`, because `form.elements.item` is already a built-in function on
+  every form. Using it would quietly break editing.
+- **Settings lists again.** `CATEGORIES` and `AESTHETICS` at the top of
+  `closet.js` build the buttons and drop-downs. Add a line to add a choice.
+
+## Support page
+
+Home → Support. This is for plans written ahead of time, so nobody has to
+work things out in a hard moment. It copies the Notion hub's "Support &
+Accessibility" table. Each plan has:
+
+- a **Title** and a **Type**: Shutdown/meltdown plan, Sensory plan,
+  Routine, Visual schedule, Accommodation, Script or Safe foods
+- **Use when**: when to reach for it. It shows under the title, so you can
+  read it without opening the plan.
+- **Who it's for**: Collective, any members, or both
+- **Notes**: the plan itself
+
+**Fill in a template** puts a starting point for the chosen type into Notes,
+with the bits to fill in [in square brackets]. For **Routines** and **Visual
+schedules**, each line of Notes becomes a step you can tick off. The ticks
+aren't saved, so the routine starts fresh each time the page opens.
+
+When someone is picked in "Who's here?", a tick box appears at the top:
+**Only show plans for [name] and the Collective**. Grounding exercises stay
+in the Library, and the Support page links there instead of copying them.
+Support plans are included in backups automatically.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` in `db.js` went from 4 to 5
+  to add the `support` store. Each upgrade only adds what's missing, so a
+  phone on an older version keeps everything and just gets the new store.
+- **Many tick boxes, one name.** Every member tick box is called `members`,
+  and `FormData.getAll("members")` gives back an array of the ticked ones.
+- **Listening on the whole page.** The "Who's here?" drop-down is built by
+  `theme.js` after the page loads, so `support.js` listens for `change`
+  events on the whole `document` and checks where they came from. Events
+  "bubble up" from the element that changed to the page around it.
+- **`:has()` in CSS.** `label:has(input:checked)` means "a label that
+  contains a ticked box", which is how ticked steps get crossed out with no
+  JavaScript.
+
 ## The Calendar
 
 Home → Calendar. The month is at the top: tap **‹** and **›** to move between
@@ -298,8 +372,8 @@ New things this step teaches:
   (12 or 24 hour, day or month first), so there's no format code to keep.
 - **Tick boxes with one name.** Every member box is called `members`, and
   `FormData.getAll("members")` gives back the ids of the ticked ones.
-- **A fourth database version.** `DB_VERSION` went to 4 to add the `events`
-  store. Existing members and Library pages are kept.
+- **A sixth database version.** `DB_VERSION` went to 6 to add the `events`
+  store. Everything saved before (members, Library, lists, closet, support plans) is kept.
 
 ## Try it yourself
 
@@ -321,5 +395,5 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Closet, Inventory, Support pages
+- Inventory
 - Calendar ideas for later: repeating events (every Tuesday), reminders
