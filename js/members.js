@@ -15,6 +15,7 @@ const STORE = "members";
 const ROLES = [
   "Host",
   "Co-host",
+  "Carer",
   "Protector",
   "Introject",
   "Nonhuman alter",
