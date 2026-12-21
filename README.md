@@ -213,6 +213,42 @@ New things this step teaches:
 - **`<details>` for a tidy page.** Each page and the "Add a page" form are
   `<details>`, so only titles show until something is tapped.
 
+## The Closet
+
+Home → Closet. Every piece of clothing (and dog gear!) gets a card with who
+wears it, its colour, aesthetic, whether it's sensory-safe, its condition,
+where it's kept, notes, and an optional photo. The fields match the Closet
+database in the Notion hub.
+
+- **Whose is it?** Tick one or more members under **Worn by**, or tick
+  **Shared** if anyone can wear it. New items start ticked for whoever is
+  picked in "Who's here?", which saves a tap.
+- **Finding things.** The top row of buttons is *whose*: **Everyone's**,
+  **Shared**, or a member. Picking a member shows their clothes *and* the
+  shared ones, since the question is usually "what can I wear?". The second
+  row is the category (Top, Bottom, Outerwear, Shoes, Accessory, Cosplay,
+  Dog gear). **Search** looks through every field, including names.
+- **Aesthetic** works like Roles on the Members page: pick from Cozy,
+  Cottagecore, Techwear, Alt, Kidcore, or add your own with "Custom…".
+- **Photos** can be taken with the camera or picked from the library.
+  Closet items (photos included) are in backups automatically.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` went to 3 and
+  `onupgradeneeded` adds a `closet` store. Members and Library pages stay put.
+- **Tick boxes that share a name.** Every member box is called `wornBy`, and
+  `FormData.getAll("wornBy")` returns all the ticked ones as a list.
+- **Shrinking photos with a `<canvas>`.** `shrinkPhoto()` in `closet.js`
+  draws the photo at most 800px wide and saves it as JPEG text (a *data
+  URL*). A phone photo goes from a few MB to about 100 KB, and because it's
+  text it fits straight into backup files.
+- **A gotcha worth knowing:** the item's name box is called `name`, not
+  `item`, because `form.elements.item` is already a built-in function on
+  every form. Using it would quietly break editing.
+- **Settings lists again.** `CATEGORIES` and `AESTHETICS` at the top of
+  `closet.js` build the buttons and drop-downs. Add a line to add a choice.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way
@@ -233,4 +269,4 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Lists, Calendar, Closet, Inventory, Support pages
+- Lists, Calendar, Inventory, Support pages

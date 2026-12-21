@@ -19,7 +19,8 @@ const DB_NAME = "system-hub";
 // The browser then runs onupgradeneeded below to create it.
 //   1 = members
 //   2 = library (added with the Library page)
-const DB_VERSION = 2;
+//   3 = closet (added with the Closet page)
+const DB_VERSION = 3;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -37,6 +38,10 @@ function openDB() {
       // keep their members; only this new, empty drawer is added.
       if (!db.objectStoreNames.contains("library")) {
         db.createObjectStore("library", { keyPath: "id" });
+      }
+      // Version 3: the Closet's clothes.
+      if (!db.objectStoreNames.contains("closet")) {
+        db.createObjectStore("closet", { keyPath: "id" });
       }
       // Later: if (!db.objectStoreNames.contains("lists")) { ... }
     };
