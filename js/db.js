@@ -20,8 +20,9 @@ const DB_NAME = "system-hub";
 //   1 = members
 //   2 = library (added with the Library page)
 //   3 = lists (added with the Lists page)
-//   4 = support (added with the Support page)
-const DB_VERSION = 4;
+//   4 = closet (added with the Closet page)
+//   5 = support (added with the Support page)
+const DB_VERSION = 5;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -44,7 +45,11 @@ function openDB() {
       if (!db.objectStoreNames.contains("lists")) {
         db.createObjectStore("lists", { keyPath: "id" });
       }
-      // Version 4: the Support page's plans.
+      // Version 4: the Closet's clothes.
+      if (!db.objectStoreNames.contains("closet")) {
+        db.createObjectStore("closet", { keyPath: "id" });
+      }
+      // Version 5: the Support page's plans.
       if (!db.objectStoreNames.contains("support")) {
         db.createObjectStore("support", { keyPath: "id" });
       }
