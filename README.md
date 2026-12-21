@@ -6,6 +6,7 @@
 system-hub/
 ├── index.html      Home page: a menu linking to each section
 ├── members.html    The Members page
+├── backup.html     Make a backup file, or load one back in
 ├── css/
 │   └── styles.css  One stylesheet shared by every page
 ├── manifest.json   The app's name, icons and colours for the Home Screen
@@ -13,7 +14,8 @@ system-hub/
 ├── js/
 │   ├── app.js      Small bits every page needs (switches on the service worker)
 │   ├── db.js       Saving and loading data (IndexedDB). Shared by every page.
-│   └── members.js  The code that makes the Members page work
+│   ├── members.js  The code that makes the Members page work
+│   └── backup.js   The code that makes the Backup page work
 └── icons/          Home Screen icons, drawn from logo.svg
 ```
 
@@ -122,7 +124,51 @@ then "Add to Home screen" or "Install app".
 **One thing to know:** on iPhones, the Home Screen app keeps its own
 storage, separate from Safari. Members added in Safari won't appear in the
 installed app (and the other way round). Pick one and use that, or move
-data across with the export/import backup once it exists.
+data across with a backup (see Step 5).
+
+## Step 5: backups
+
+Everything the app saves lives only on this phone, and deleting the Home
+Screen app or clearing Safari's data can wipe it. The **Backup** page makes
+a copy you can keep somewhere safe.
+
+**To make a backup on an iPhone:** Home → Backup → "Share or save to
+Files" → "Save to Files" → pick iCloud Drive or On My iPhone → Save. (You
+can also AirDrop it, or email it to yourself.) On a computer, "Download
+backup file" puts it in Downloads.
+
+**To load a backup:** Backup → "Pick a backup file" → choose the file. The
+page tells you what's in it, then you pick:
+
+- **Add to what's here** keeps the app's current data and adds the backup's.
+  If the same member is in both, the backup's copy wins.
+- **Replace everything** wipes the app's data and puts the backup in its place.
+
+This is also how to move data between Safari and the Home Screen app: make a
+backup in one, load it in the other.
+
+What's in the file: it's plain text in **JSON** format, so you can open it
+in any text editor and read it. It holds every database store (right now
+just `members`) and which member was picked in "Who's here?". It never
+leaves the phone unless you share it.
+
+New things this step teaches (in `js/backup.js` and `js/db.js`):
+
+- **`JSON.stringify` and `JSON.parse`** turn objects into text and text
+  back into objects. That's all a backup file is.
+- **`File`, `URL.createObjectURL` and `<a download>`**: making a file in the
+  page and asking the browser to save it, with no server involved.
+- **`navigator.share`** opens the phone's share sheet. iPhones only allow it
+  right after a tap, so the page prepares the file *when it opens*, and the
+  tap just hands it over.
+- **Checking input you didn't create.** `checkBackup()` makes sure a picked
+  file really is one of our backups before anything is changed.
+- **Transactions are all-or-nothing.** `HubDB.restore` in `db.js` loads
+  everything in one transaction, so if something fails halfway the browser
+  undoes it and your data is left as it was.
+- **New sections are backed up on their own.** `HubDB.storeNames()` asks the
+  database which stores exist, so when Lists is added it's included with no
+  change to the Backup page.
 
 ## Try it yourself
 
@@ -137,10 +183,11 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 - **Data lives in this browser only.** Clearing Safari's website data, or
   opening the app in a different browser, means a different (empty) database.
-  That's why export/import backups are on the plan.
+  Make a backup on the Backup page now and then, and keep the file
+  somewhere off the phone.
 - **Adding a new store later:** to add `lists`, raise `DB_VERSION` in `db.js`
   to 2 and add another `createObjectStore` line in `onupgradeneeded`.
 
 ## Coming next (not built yet)
 
-- Lists, Calendar, Closet, Inventory, Support pages, Backup
+- Lists, Calendar, Closet, Inventory, Support pages
