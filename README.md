@@ -299,6 +299,41 @@ New things this step teaches:
 - **Settings lists again.** `CATEGORIES` and `AESTHETICS` at the top of
   `closet.js` build the buttons and drop-downs. Add a line to add a choice.
 
+### Aesthetic moodboards
+
+Closet → **Aesthetic moodboards**. A moodboard is a visual guide to one
+aesthetic: a name, a description, a colour palette, pictures, and links
+(Pinterest boards, playlists, videos). Each board can be the
+**Collective's**, one member's, or several members'. Tick as many as fit.
+
+- **Pictures** come from the camera or photo library, several at a time.
+  The first one is the cover; tap **Make cover** on another to swap. Tap a
+  picture on a board to see it full screen.
+- **Clothes that match.** If a board's name matches an aesthetic tag on
+  Closet items (say, "Cozy"), the board lists those clothes under **In the
+  Closet**. The name box suggests aesthetics the Closet already uses.
+- **Video and music stay as links.** A video would fill the phone fast, so
+  the app keeps a link to it instead.
+- Boards and their pictures are in backups automatically. Pictures make
+  backup files bigger, so the file may take a moment to share.
+
+New things this step teaches:
+
+- **Picking several files.** `<input type="file" multiple>` lets you choose
+  many pictures, and `moodboard.js` shrinks them one at a time so the phone
+  doesn't run out of memory.
+- **GIFs are special.** Drawing a GIF on a `<canvas>` keeps only its first
+  frame, so GIFs are saved as they are (up to 2 MB) using `FileReader`.
+- **Lists inside a record.** A board holds a list of colours and a list of
+  pictures. The form edits copies of them (`formColours`, `formPictures`),
+  and nothing is saved until **Add board** or **Save changes** is tapped.
+- **A pop-up with `<dialog>`.** `showModal()` opens the big picture on top
+  of everything, with a dark background (styled with `::backdrop`).
+- **Safe links.** Only lines starting with `http://` or `https://` become
+  links, so typed text can never become a harmful `javascript:` link.
+- **A page's own stylesheet.** `css/moodboard.css` holds this page's styles,
+  so the shared `styles.css` didn't need to change.
+
 ## Support page
 
 Home → Support. This is for plans written ahead of time, so nobody has to
