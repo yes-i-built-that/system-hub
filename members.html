@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Members · System Hub</title>
   <link rel="stylesheet" href="css/styles.css">
+
+  <!-- ===== Home Screen app settings =====
+       manifest.json holds the app's name, icons and colours. -->
+  <link rel="manifest" href="manifest.json">
+  <!-- The colour of the phone's status bar area while the app is open. -->
+  <meta name="theme-color" content="#5b4bd6">
+  <!-- iPhones use these instead of (or as well as) the manifest. -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="System Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
   <header class="top-bar">
@@ -173,6 +185,7 @@
 
   <!-- Scripts go at the end so the HTML above already exists when they run.
        Order matters: db.js first, because members.js uses it. -->
+  <script src="js/app.js"></script>
   <script src="js/db.js"></script>
   <script src="js/members.js"></script>
 </body>

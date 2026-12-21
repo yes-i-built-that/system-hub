@@ -8,10 +8,13 @@ system-hub/
 ├── members.html    The Members page
 ├── css/
 │   └── styles.css  One stylesheet shared by every page
+├── manifest.json   The app's name, icons and colours for the Home Screen
+├── service-worker.js  Lets the app open without internet
 ├── js/
+│   ├── app.js      Small bits every page needs (switches on the service worker)
 │   ├── db.js       Saving and loading data (IndexedDB). Shared by every page.
 │   └── members.js  The code that makes the Members page work
-└── icons/          Home Screen icons (added later, when we make it a PWA)
+└── icons/          Home Screen icons (placeholders for now)
 ```
 
 **Why it's split up this way:** each kind of file has one job.
@@ -92,6 +95,33 @@ How it works, in `js/members.js`:
   attribute only works if no other CSS rule gives the element a `display`
   value. This line makes `hidden` always win.
 
+## Step 4: installing on the Home Screen
+
+Three pieces turn a website into something that installs like an app (a
+"PWA", progressive web app):
+
+- **`manifest.json`** tells the phone the app's name, its icons, and that it
+  should open `"display": "standalone"`, meaning full screen with no
+  browser address bar.
+- **Tags in each page's `<head>`** point to the manifest and the icons.
+  iPhones also read a few `apple-` tags of their own.
+- **`service-worker.js`** is a script the browser runs in the background.
+  Every file request passes through it. It tries the internet first (so
+  you always get updates) and falls back to a saved copy when offline.
+  `js/app.js` switches it on.
+
+The icons in `icons/` are simple placeholders. Swap in new ones with the
+same file names and sizes whenever you like.
+
+**To install on an iPhone:** open the site in Safari, tap Share, then
+"Add to Home Screen". **On Android:** open it in Chrome, tap the ⋮ menu,
+then "Add to Home screen" or "Install app".
+
+**One thing to know:** on iPhones, the Home Screen app keeps its own
+storage, separate from Safari. Members added in Safari won't appear in the
+installed app (and the other way round). Pick one and use that, or move
+data across with the export/import backup once it exists.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way
@@ -111,6 +141,4 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Make it installable: `manifest.json`, icons, and a service worker for offline use
-- Put it on GitHub Pages
 - Lists, Calendar, Closet, Inventory, Support pages, Backup
