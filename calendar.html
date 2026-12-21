@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Calendar</h1>
+  </header>
+
+  <main>
+    <p class="intro">Appointments, plans and rest days. An event can belong to
+      one or more members, or to the whole system (Collective).</p>
+
+    <!-- ===== Whose events to show =====
+         Filled in by calendar.js: everyone, collective only, or one member
+         (their own events plus collective ones). -->
+    <label>
+      Show
+      <select id="whose-select"></select>
+    </label>
+
+    <!-- ===== The month =====
+         calendar.js draws the days into #month-grid. Each day is a button;
+         tapping one shows that day's events underneath. -->
+    <section class="card">
+      <div class="month-bar">
+        <button type="button" id="prev-month" class="secondary" aria-label="Previous month">‹</button>
+        <!-- aria-live: screen readers read the new month aloud when it changes. -->
+        <h2 id="month-title" aria-live="polite"></h2>
+        <button type="button" id="next-month" class="secondary" aria-label="Next month">›</button>
+      </div>
+      <button type="button" id="today-button" class="secondary today-button">Today</button>
+      <div id="weekday-names" class="month-grid weekday-names" aria-hidden="true"></div>
+      <div id="month-grid" class="month-grid"></div>
+    </section>
+
+    <!-- ===== The picked day ===== -->
+    <section>
+      <h2 id="day-title"></h2>
+      <ul id="day-list" class="event-list"></ul>
+      <p id="day-empty" class="muted" hidden>Nothing planned.</p>
+      <button type="button" id="add-on-day" class="secondary">Add an event on this day</button>
+    </section>
+
+    <!-- ===== Coming up: the next few events from today ===== -->
+    <section>
+      <h2>Coming up</h2>
+      <ul id="upcoming-list" class="event-list"></ul>
+      <p id="upcoming-empty" class="muted" hidden>Nothing coming up.</p>
+    </section>
+
+    <!-- ===== Adding or editing an event =====
+         Inside <details> so it stays out of the way until it's needed.
+         The fields match the Calendar database in the Notion hub. -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add an event</summary>
+
+      <form id="event-form">
+        <!-- Empty when adding; holds the event's id when editing. -->
+        <input type="hidden" name="id">
+
+        <label>
+          What
+          <input type="text" name="title" required placeholder="e.g. Dentist">
+        </label>
+
+        <label>
+          Type
+          <!-- Options come from TYPES in calendar.js. -->
+          <select name="type"></select>
+        </label>
+
+        <!-- type="date" and type="time" give the phone's own date and time
+             wheels. They hand back text like "2026-12-21" and "14:30". -->
+        <label>
+          Date
+          <input type="date" name="date" required>
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" name="allDay" checked>
+          All day
+        </label>
+
+        <!-- Hidden while "All day" is ticked. -->
+        <div id="time-fields" class="two-columns" hidden>
+          <label>
+            Starts
+            <input type="time" name="time">
+          </label>
+          <label>
+            Ends (optional)
+            <input type="time" name="endTime">
+          </label>
+        </div>
+
+        <label>
+          Last day (optional)
+          <input type="date" name="endDate">
+        </label>
+        <p class="hint muted">Only for things that last more than one day, like a trip.</p>
+
+        <label>
+          Where (optional)
+          <input type="text" name="location">
+        </label>
+
+        <!-- ===== Who it's for ===== -->
+        <fieldset>
+          <legend>Who it's for</legend>
+          <label class="checkbox-label">
+            <input type="checkbox" name="collective">
+            Collective (the whole system)
+          </label>
+          <!-- One tick box per member, made by calendar.js. -->
+          <div id="member-boxes" class="checkbox-grid"></div>
+          <p id="no-members" class="hint muted" hidden>Add members on the Members page to tag them here.</p>
+        </fieldset>
+
+        <label>
+          Sensory prep (optional)
+          <textarea name="sensoryPrep" rows="3" placeholder="What to bring or plan for: headphones, breaks, comfort items"></textarea>
+        </label>
+
+        <label>
+          Notes (optional)
+          <textarea name="notes" rows="3"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add event</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <!-- Order matters: db.js first, then the code that uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/calendar.js"></script>
+</body>
+</html>

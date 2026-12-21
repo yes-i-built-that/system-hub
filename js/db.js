@@ -19,7 +19,8 @@ const DB_NAME = "system-hub";
 // The browser then runs onupgradeneeded below to create it.
 //   1 = members
 //   2 = library (added with the Library page)
-const DB_VERSION = 2;
+//   3 = events (added with the Calendar page)
+const DB_VERSION = 3;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -37,6 +38,10 @@ function openDB() {
       // keep their members; only this new, empty drawer is added.
       if (!db.objectStoreNames.contains("library")) {
         db.createObjectStore("library", { keyPath: "id" });
+      }
+      // Version 3: the Calendar's events.
+      if (!db.objectStoreNames.contains("events")) {
+        db.createObjectStore("events", { keyPath: "id" });
       }
       // Later: if (!db.objectStoreNames.contains("lists")) { ... }
     };
