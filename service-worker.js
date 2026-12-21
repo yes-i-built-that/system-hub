@@ -20,7 +20,7 @@
 
 // The name of our cache. If you ever need to throw away every stored copy
 // (for example after renaming files), change the number here.
-const CACHE_NAME = "system-hub-v15";
+const CACHE_NAME = "system-hub-v16";
 
 // Files to store as soon as the app is installed, so it works offline
 // right away, even for pages you haven't opened yet.

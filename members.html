@@ -29,173 +29,179 @@
   </header>
 
   <main>
-    <!-- The form for adding a member, or editing one.
-         Each input has a "name" so the JavaScript can read it.
-         The fields match the Members database in the Notion hub. -->
-    <form id="member-form" class="card">
-      <h2 id="form-title">Add a member</h2>
-
-      <!-- Hidden field: empty when adding, holds the member's id when editing. -->
-      <input type="hidden" name="id">
-
-      <!-- <fieldset> groups related inputs; <legend> is the group's title. -->
-      <fieldset>
-        <legend>Basics</legend>
-
-        <label>
-          Name
-          <!-- "required" means the browser won't submit the form if this is empty. -->
-          <input type="text" name="name" required>
-        </label>
-
-        <label>
-          Pronouns
-          <input type="text" name="pronouns" placeholder="e.g. she/her, they/them">
-        </label>
-
-        <label>
-          Age
-          <!-- Text, not a number box, so answers like "teen", "7ish" or
-               "ageless" all work. -->
-          <input type="text" name="age" placeholder="e.g. 24, teen, unsure">
-        </label>
-
-        <label>
-          Status
-          <!-- A <select> is a drop-down. The first <option> is the default. -->
-          <select name="status">
-            <option>Active</option>
-            <option>Fronts less</option>
-            <option>Dormant</option>
-            <option>Fused</option>
-          </select>
-        </label>
-
-        <!-- Roles: pick from the drop-down to add a role. Chosen roles show
-             as tags underneath, each with an × to remove it.
-             members.js fills in the drop-down's options. -->
-        <div class="field">
-          <label for="role-select" class="field-label">Roles</label>
-          <select id="role-select"></select>
-
-          <!-- Shown only after choosing "Custom role…". -->
-          <div id="custom-role-row" class="inline-row" hidden>
-            <input type="text" id="custom-role-input" placeholder="Type a role">
-            <button type="button" id="add-custom-role">Add</button>
-          </div>
-
-          <div id="chosen-roles" class="tags"></div>
-        </div>
-
-        <label>
-          Colour
-          <input type="color" name="color" value="#7c6cf0">
-        </label>
-        <p class="hint muted">This is also their theme colour: the top bar and
-          buttons turn this colour when they pick their name in "Who's here?".</p>
-
-        <label>
-          Theme background
-          <select name="themeMode">
-            <option value="auto">Follow the phone (light or dark)</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="custom">My own colour</option>
-          </select>
-        </label>
-
-        <!-- Only shown when "My own colour" is picked (members.js does that). -->
-        <label id="theme-background-row" hidden>
-          Background colour
-          <input type="color" name="themeBackground" value="#2a2433">
-        </label>
-      </fieldset>
-
-      <!-- <details> makes a section you can open and close.
-           These are optional, so they start closed to keep the form short. -->
-      <details>
-        <summary>Personality</summary>
-
-        <label>
-          Traits
-          <textarea name="traits" rows="2"></textarea>
-        </label>
-
-        <label>
-          Communication style
-          <textarea name="communicationStyle" rows="2" placeholder="e.g. prefers texting, short sentences, needs time to answer"></textarea>
-        </label>
-
-        <label>
-          Likes
-          <textarea name="likes" rows="2"></textarea>
-        </label>
-
-        <label>
-          Dislikes
-          <textarea name="dislikes" rows="2"></textarea>
-        </label>
-
-        <label>
-          Aesthetic
-          <textarea name="aesthetic" rows="2" placeholder="vibes, styles, images"></textarea>
-        </label>
-      </details>
-
-      <details>
-        <summary>Comfort and sensory</summary>
-
-        <label>
-          Comfort items
-          <textarea name="comfortItems" rows="2"></textarea>
-        </label>
-
-        <label>
-          Sensory likes
-          <textarea name="sensoryLikes" rows="2"></textarea>
-        </label>
-
-        <label>
-          Sensory avoids
-          <textarea name="sensoryAvoids" rows="2"></textarea>
-        </label>
-      </details>
-
-      <details>
-        <summary>Triggers</summary>
-
-        <label>
-          Positive triggers
-          <textarea name="positiveTriggers" rows="2" placeholder="things that help them come forward or feel good"></textarea>
-        </label>
-
-        <label>
-          Negative triggers
-          <textarea name="negativeTriggers" rows="2" placeholder="things to avoid around them"></textarea>
-        </label>
-      </details>
-
-      <details>
-        <summary>Notes</summary>
-        <label>
-          Notes
-          <textarea name="notes" rows="4"></textarea>
-        </label>
-      </details>
-
-      <div class="button-row">
-        <button type="submit" id="save-button">Add member</button>
-        <!-- Only shown while editing. "hidden" hides it to start with. -->
-        <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
-      </div>
-    </form>
-
     <!-- The list of members. JavaScript fills these in. -->
     <section>
       <h2>Everyone</h2>
-      <p id="empty-message" class="muted">No members yet. Add the first one above.</p>
+      <p id="empty-message" class="muted">No members yet. Add the first one below.</p>
       <ul id="member-list" class="member-list"></ul>
     </section>
+
+    <!-- "Add a member" lives below the list, folded away inside a <details>
+         so it doesn't take up the screen every day. The <summary> is the
+         part you tap, the same as "Add an item" on the other pages. It opens on its own when there are no members yet, and when
+         someone taps Edit on a member. -->
+    <details id="member-panel" class="card">
+      <summary id="form-title">Add a member</summary>
+      <!-- The form for adding a member, or editing one.
+           Each input has a "name" so the JavaScript can read it.
+           The fields match the Members database in the Notion hub. -->
+      <form id="member-form">
+
+        <!-- Hidden field: empty when adding, holds the member's id when editing. -->
+        <input type="hidden" name="id">
+
+        <!-- <fieldset> groups related inputs; <legend> is the group's title. -->
+        <fieldset>
+          <legend>Basics</legend>
+
+          <label>
+            Name
+            <!-- "required" means the browser won't submit the form if this is empty. -->
+            <input type="text" name="name" required>
+          </label>
+
+          <label>
+            Pronouns
+            <input type="text" name="pronouns" placeholder="e.g. she/her, they/them">
+          </label>
+
+          <label>
+            Age
+            <!-- Text, not a number box, so answers like "teen", "7ish" or
+                 "ageless" all work. -->
+            <input type="text" name="age" placeholder="e.g. 24, teen, unsure">
+          </label>
+
+          <label>
+            Status
+            <!-- A <select> is a drop-down. The first <option> is the default. -->
+            <select name="status">
+              <option>Active</option>
+              <option>Fronts less</option>
+              <option>Dormant</option>
+              <option>Fused</option>
+            </select>
+          </label>
+
+          <!-- Roles: pick from the drop-down to add a role. Chosen roles show
+               as tags underneath, each with an × to remove it.
+               members.js fills in the drop-down's options. -->
+          <div class="field">
+            <label for="role-select" class="field-label">Roles</label>
+            <select id="role-select"></select>
+
+            <!-- Shown only after choosing "Custom role…". -->
+            <div id="custom-role-row" class="inline-row" hidden>
+              <input type="text" id="custom-role-input" placeholder="Type a role">
+              <button type="button" id="add-custom-role">Add</button>
+            </div>
+
+            <div id="chosen-roles" class="tags"></div>
+          </div>
+
+          <label>
+            Colour
+            <input type="color" name="color" value="#7c6cf0">
+          </label>
+          <p class="hint muted">This is also their theme colour: the top bar and
+            buttons turn this colour when they pick their name in "Who's here?".</p>
+
+          <label>
+            Theme background
+            <select name="themeMode">
+              <option value="auto">Follow the phone (light or dark)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="custom">My own colour</option>
+            </select>
+          </label>
+
+          <!-- Only shown when "My own colour" is picked (members.js does that). -->
+          <label id="theme-background-row" hidden>
+            Background colour
+            <input type="color" name="themeBackground" value="#2a2433">
+          </label>
+        </fieldset>
+
+        <!-- <details> makes a section you can open and close.
+             These are optional, so they start closed to keep the form short. -->
+        <details>
+          <summary>Personality</summary>
+
+          <label>
+            Traits
+            <textarea name="traits" rows="2"></textarea>
+          </label>
+
+          <label>
+            Communication style
+            <textarea name="communicationStyle" rows="2" placeholder="e.g. prefers texting, short sentences, needs time to answer"></textarea>
+          </label>
+
+          <label>
+            Likes
+            <textarea name="likes" rows="2"></textarea>
+          </label>
+
+          <label>
+            Dislikes
+            <textarea name="dislikes" rows="2"></textarea>
+          </label>
+
+          <label>
+            Aesthetic
+            <textarea name="aesthetic" rows="2" placeholder="vibes, styles, images"></textarea>
+          </label>
+        </details>
+
+        <details>
+          <summary>Comfort and sensory</summary>
+
+          <label>
+            Comfort items
+            <textarea name="comfortItems" rows="2"></textarea>
+          </label>
+
+          <label>
+            Sensory likes
+            <textarea name="sensoryLikes" rows="2"></textarea>
+          </label>
+
+          <label>
+            Sensory avoids
+            <textarea name="sensoryAvoids" rows="2"></textarea>
+          </label>
+        </details>
+
+        <details>
+          <summary>Triggers</summary>
+
+          <label>
+            Positive triggers
+            <textarea name="positiveTriggers" rows="2" placeholder="things that help them come forward or feel good"></textarea>
+          </label>
+
+          <label>
+            Negative triggers
+            <textarea name="negativeTriggers" rows="2" placeholder="things to avoid around them"></textarea>
+          </label>
+        </details>
+
+        <details>
+          <summary>Notes</summary>
+          <label>
+            Notes
+            <textarea name="notes" rows="4"></textarea>
+          </label>
+        </details>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add member</button>
+          <!-- Clears the form and folds it away again. -->
+          <button type="button" id="cancel-button" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </details>
 
     <!-- Fused members get their own section, like the "Fused" view in Notion. -->
     <section id="fused-section" hidden>
