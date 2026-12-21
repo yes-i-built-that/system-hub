@@ -435,8 +435,13 @@ match the Inventory database in the Notion hub.
   so things that need fixing stand out.
 
 Items are grouped by category and sorted A to Z. They're included in
-backups automatically. Notion's **Photo** field isn't here yet, because
-photos take a lot of the phone's storage.
+backups automatically.
+
+**Photos** (Inventory and Closet). Each card has a square at the left. Tap
+the photo to see it big, then tap anywhere to close it. If there's no photo
+yet, the square says **+ Add photo**: tapping it opens that item's form and
+the phone's camera or photo library straight away. Photos are shrunk to
+about 100 KB before they're saved, and they go into backups too.
 
 New things this step teaches:
 
@@ -453,6 +458,15 @@ New things this step teaches:
 - **Settings lists again.** `CATEGORIES`, `CONDITIONS` and `LOCATIONS` at the
   top of `inventory.js` drive the drop-downs and the groups. To add a
   category, add a line there.
+- **Sharing code between pages.** `js/photos.js` holds the photo code
+  (`HubPhotos.shrink`, `HubPhotos.view`, `HubPhotos.thumbnail`), and both
+  `closet.html` and `inventory.html` load it before their own script. Fix
+  something there and both pages get the fix.
+- **`<dialog>` and `showModal()`.** The browser's own pop-up, used to show a
+  photo big on a dark background.
+- **Opening the photo picker from code.** `photoInput.click()` does what
+  tapping the Photo box does. Phones only allow it straight after a real tap,
+  which is why it's inside the "+ Add photo" button's click handler.
 - **One function for many buttons.** `makeChip()` builds every tab button on
   the page; the two rows just give it different labels and click actions.
 

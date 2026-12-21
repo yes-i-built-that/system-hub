@@ -100,14 +100,5 @@
 }
 .closet-match img { width: 1.8rem; height: 1.8rem; border-radius: 50%; object-fit: cover; }
 
-/* ===== Full-screen picture viewer ===== */
-.viewer {
-  border: none;
-  padding: 0;
-  background: transparent;
-  max-width: 100vw;
-  max-height: 100vh;
-}
-.viewer::backdrop { background: rgba(0, 0, 0, 0.85); }   /* the dark area behind */
-.viewer img { display: block; max-width: 95vw; max-height: 85vh; border-radius: 8px; }
-.viewer button { display: block; margin: 0.6rem auto 0; }
+/* The full-screen picture viewer (.viewer) is in styles.css, shared with
+   the Closet and Inventory photos. */

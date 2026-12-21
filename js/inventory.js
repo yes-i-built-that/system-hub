@@ -17,13 +17,14 @@
       quantity:  1,
       condition: "great",              one of the ids in CONDITIONS below
       notes:     "From Grandma. Wash cold.",
+      photo:     "data:image/jpeg;base64,…"  or "" for no photo
       created:   1766340000000,        when it was added (a timestamp)
       updated:   1766340000000         when it was last saved
     }
 
   The fields copy the Inventory database in the Notion hub (Item, Category,
-  Owner, Shared, Location, Quantity, Condition, Notes). Notion's Photo field
-  is left out for now: photos are big, and the phone's storage is small.
+  Owner, Shared, Location, Quantity, Condition, Notes, Photo). Photos are
+  shrunk first by js/photos.js, so they don't fill up the phone.
 */
 
 const STORE = "inventory";
@@ -68,11 +69,16 @@ const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const ownerBoxes = document.getElementById("owner-boxes");
 const locationList = document.getElementById("location-suggestions");
+const photoInput = document.getElementById("photo-input");
+const photoPreviewRow = document.getElementById("photo-preview-row");
+const photoPreview = document.getElementById("photo-preview");
+const removePhotoButton = document.getElementById("remove-photo");
 
 // Things the page remembers while it's open.
 let showing = "all";         // whose space: "all", "shared" (the collective), or a member's id
 let showingCategory = "all"; // what type: "all" or a category id
 let members = [];    // everyone, so we can show owners' names
+let currentPhoto = ""; // the photo in the form (a data URL), or ""
 
 // ---- Small helpers ----
 
@@ -291,6 +297,18 @@ function buildItem(item) {
   const li = document.createElement("li");
   li.className = "inventory-item";
 
+  // The photo (tap to see it big), or an "Add photo" box that opens the
+  // form and the phone's camera / photo picker straight away.
+  li.appendChild(HubPhotos.thumbnail(item.photo, item.name, function () {
+    startEditing(item);
+    photoInput.click(); // opens the picker, as if "Photo" had been tapped
+  }));
+
+  // Everything else goes in a box to the right of the photo.
+  const info = document.createElement("div");
+  info.className = "item-info";
+  li.appendChild(info);
+
   const top = document.createElement("div");
   top.className = "item-heading";
   const name = document.createElement("h3");
@@ -304,18 +322,18 @@ function buildItem(item) {
     tag.textContent = labelFor(CONDITIONS, item.condition);
     top.appendChild(tag);
   }
-  li.appendChild(top);
+  info.appendChild(top);
 
   const where = document.createElement("p");
   where.className = "muted item-meta";
   where.textContent = ownerText(item) + (item.location ? " · " + item.location : "");
-  li.appendChild(where);
+  info.appendChild(where);
 
   if (item.notes) {
     const notes = document.createElement("p");
     notes.className = "pre-line item-notes";
     notes.textContent = item.notes;
-    li.appendChild(notes);
+    info.appendChild(notes);
   }
 
   const buttons = document.createElement("div");
@@ -354,8 +372,9 @@ function buildItem(item) {
   deleteButton.textContent = "Delete";
   deleteButton.addEventListener("click", function () { deleteItem(item); });
 
-  buttons.append(counter, editButton, deleteButton);
-  li.appendChild(buttons);
+  // The counter gets its own line, so everything fits next to the photo.
+  buttons.append(editButton, deleteButton);
+  info.append(counter, buttons);
   return li;
 }
 
@@ -367,6 +386,32 @@ async function changeQuantity(item, change) {
 }
 
 searchInput.addEventListener("input", renderInventory);
+
+// ---- Photo in the form ----
+
+function showPhotoPreview() {
+  photoPreviewRow.hidden = currentPhoto === "";
+  if (currentPhoto) photoPreview.src = currentPhoto;
+  else photoPreview.removeAttribute("src");
+}
+
+// "change" fires when a photo is picked or taken.
+photoInput.addEventListener("change", async function () {
+  const file = photoInput.files[0];
+  if (!file) return;
+  try {
+    currentPhoto = await HubPhotos.shrink(file); // in js/photos.js
+    showPhotoPreview();
+  } catch (error) {
+    alert(error.message);
+  }
+  photoInput.value = ""; // so picking the same photo again still works
+});
+
+removePhotoButton.addEventListener("click", function () {
+  currentPhoto = "";
+  showPhotoPreview();
+});
 
 // ---- 3. Saving: add or edit ----
 form.addEventListener("submit", async function (event) {
@@ -380,7 +425,7 @@ form.addEventListener("submit", async function (event) {
   // empty, that gives NaN ("not a number"), so we use 1 instead.
   const quantity = parseInt(data.get("quantity"), 10);
 
-  await HubDB.put(STORE, {
+  const item = {
     id: id || crypto.randomUUID(),
     name: data.get("name").trim(),
     category: data.get("category"),
@@ -392,10 +437,18 @@ form.addEventListener("submit", async function (event) {
     quantity: Number.isNaN(quantity) ? 1 : Math.max(0, quantity),
     condition: data.get("condition"),
     notes: data.get("notes").trim(),
+    photo: currentPhoto,
     created: old ? old.created : now,
     updated: now,
-  });
+  };
 
+  try {
+    await HubDB.put(STORE, item);
+  } catch (error) {
+    // Most likely the phone is out of space (photos are the big part).
+    alert("Couldn't save this item: " + error.message);
+    return;
+  }
   resetForm();
   renderInventory();
 });
@@ -410,6 +463,8 @@ function startEditing(item) {
   form.elements.quantity.value = item.quantity;
   form.elements.condition.value = item.condition;
   form.elements.notes.value = item.notes;
+  currentPhoto = item.photo || ""; // items saved before photos existed have none
+  showPhotoPreview();
 
   formTitle.textContent = "Edit \"" + item.name + "\"";
   saveButton.textContent = "Save changes";
@@ -437,6 +492,8 @@ function resetForm() {
   form.reset();
   form.elements.id.value = "";
   setNewItemOwners();
+  currentPhoto = "";
+  showPhotoPreview();
   // A new item goes in the type being looked at, if one is picked.
   if (showingCategory !== "all") form.elements.category.value = showingCategory;
   formTitle.textContent = "Add an item";

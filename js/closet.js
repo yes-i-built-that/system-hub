@@ -51,10 +51,8 @@ const AESTHETICS = ["Cozy", "Cottagecore", "Techwear", "Alt", "Kidcore"];
 // A special value for the "Custom…" option in the aesthetic drop-down.
 const CUSTOM = "__custom__";
 
-// Photos are shrunk so the longest side is at most this many pixels.
-// A phone photo is often 4000px wide and several megabytes; 800px is
-// plenty to recognise a hoodie, and is only about 100 KB.
-const PHOTO_MAX_SIZE = 800;
+// Photos: shrinking and showing them big is in js/photos.js (HubPhotos),
+// shared with the Inventory page.
 
 // ---- 1. Find the elements on the page ----
 const whoseTabs = document.getElementById("whose-tabs");
@@ -282,38 +280,6 @@ customAestheticInput.addEventListener("keydown", function (event) {
 
 // ---- Photos ----
 
-// Shrink a photo the phone gave us and turn it into a "data URL": the
-// whole picture written out as one long piece of text, starting
-// "data:image/jpeg;base64,…". Text is easy to keep in IndexedDB, and it
-// goes into backup files with no extra work.
-function shrinkPhoto(file) {
-  return new Promise(function (resolve, reject) {
-    // An "object URL" is a temporary address for the file, so an <img>
-    // can load it.
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = function () {
-      // Work out the new size, keeping the same shape.
-      const scale = Math.min(1, PHOTO_MAX_SIZE / Math.max(img.width, img.height));
-      const width = Math.round(img.width * scale);
-      const height = Math.round(img.height * scale);
-      // Draw the picture smaller on a hidden <canvas>, then save it as JPEG.
-      // 0.8 is the quality (0 to 1): good-looking but much smaller.
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      URL.revokeObjectURL(url); // free the temporary address
-      resolve(canvas.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      reject(new Error("That file couldn't be opened as a picture."));
-    };
-    img.src = url;
-  });
-}
-
 function showPhotoPreview() {
   photoPreviewRow.hidden = currentPhoto === "";
   if (currentPhoto) photoPreview.src = currentPhoto;
@@ -325,7 +291,7 @@ photoInput.addEventListener("change", async function () {
   const file = photoInput.files[0];
   if (!file) return;
   try {
-    currentPhoto = await shrinkPhoto(file);
+    currentPhoto = await HubPhotos.shrink(file); // in js/photos.js
     showPhotoPreview();
   } catch (error) {
     alert(error.message);
@@ -411,13 +377,12 @@ function buildItemCard(item) {
   const li = document.createElement("li");
   li.className = "closet-item";
 
-  if (item.photo) {
-    const img = document.createElement("img");
-    img.className = "closet-photo";
-    img.src = item.photo;
-    img.alt = "Photo of " + item.item;
-    li.appendChild(img);
-  }
+  // The photo (tap to see it big), or an "Add photo" box that opens the
+  // form and the phone's camera / photo picker straight away.
+  li.appendChild(HubPhotos.thumbnail(item.photo, item.item, function () {
+    startEditing(item);
+    photoInput.click(); // opens the picker, as if "Photo" had been tapped
+  }));
 
   const info = document.createElement("div");
   info.className = "closet-info";
