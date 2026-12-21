@@ -1,4 +1,4 @@
-# System Hub — how it's built
+# The Void Hub — how it's built
 
 ## The folder structure
 
@@ -14,7 +14,7 @@ system-hub/
 │   ├── app.js      Small bits every page needs (switches on the service worker)
 │   ├── db.js       Saving and loading data (IndexedDB). Shared by every page.
 │   └── members.js  The code that makes the Members page work
-└── icons/          Home Screen icons (placeholders for now)
+└── icons/          Home Screen icons, drawn from logo.svg
 ```
 
 **Why it's split up this way:** each kind of file has one job.
@@ -110,8 +110,10 @@ Three pieces turn a website into something that installs like an app (a
   you always get updates) and falls back to a saved copy when offline.
   `js/app.js` switches it on.
 
-The icons in `icons/` are simple placeholders. Swap in new ones with the
-same file names and sizes whenever you like.
+The icons in `icons/` are drawn from `icons/logo.svg`, a slightly uneven spiral
+that glows with soft light. To change the logo, swap in new PNGs with the same file
+names and sizes, then change `CACHE_NAME` in `service-worker.js` so phones
+fetch the new ones.
 
 **To install on an iPhone:** open the site in Safari, tap Share, then
 "Add to Home Screen". **On Android:** open it in Chrome, tap the ⋮ menu,

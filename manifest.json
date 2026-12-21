@@ -1,6 +1,6 @@
 {
-  "name": "System Hub",
-  "short_name": "System Hub",
+  "name": "The Void Hub",
+  "short_name": "The Void Hub",
   "description": "Our shared home base: members, lists, calendar and more.",
   "start_url": "./",
   "scope": "./",
