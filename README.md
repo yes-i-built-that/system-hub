@@ -9,9 +9,11 @@ system-hub/
 ├── backup.html     Make a backup file, or load one back in
 ├── library.html    The Library: glossary, guides, grounding, lore, resources
 ├── lists.html      Lists: to-do, shopping, wishlist, packing, chores
+├── calendar.html   Calendar: a month view, events and who they're for
 ├── css/
 │   ├── styles.css  One stylesheet shared by every page
-│   └── lists.css   Extra styles only the Lists page uses
+│   ├── lists.css   Extra styles only the Lists page uses
+│   └── calendar.css  Extra styles only the Calendar page uses
 ├── manifest.json   The app's name, icons and colours for the Home Screen
 ├── service-worker.js  Lets the app open without internet
 ├── js/
@@ -21,7 +23,8 @@ system-hub/
 │   ├── backup.js   The code that makes the Backup page work
 │   ├── library.js  The code that makes the Library page work
 │   ├── library-starters.js  The starter pages the Library begins with
-│   └── lists.js    The code that makes the Lists page work
+│   ├── lists.js    The code that makes the Lists page work
+│   └── calendar.js The code that makes the Calendar page work
 └── icons/          Home Screen icons, drawn from logo.svg
 ```
 
@@ -334,6 +337,44 @@ New things this step teaches:
   contains a ticked box", which is how ticked steps get crossed out with no
   JavaScript.
 
+## The Calendar
+
+Home → Calendar. The month is at the top: tap **‹** and **›** to move between
+months, **Today** to jump back, and any day to see what's on it. Days with
+events get little coloured dots (a member's colour, or the theme colour for
+collective events). **Coming up** lists the next five events from today.
+
+**Show** picks whose events to see: everyone's, collective ones only, or
+one member's (their own events plus the collective ones). Handy when
+someone fronts and only wants to see what's relevant to them.
+
+Tap an event to open it, then **Edit** or **Delete**. **Add an event on this
+day** opens the form with that date filled in, and ticks whoever is picked in
+"Who's here?". The fields match the Calendar database in the Notion hub:
+what, type (School, Appointment, Social, Spiritual, Hobby, Rest day, Other),
+date, all day or a start and end time, an optional last day for things that
+run over several days, where, who it's for (Collective and/or members),
+sensory prep and notes. Events are included in backups automatically.
+
+New things this step teaches:
+
+- **Dates as text.** Events save their day as text like `"2026-12-21"`
+  instead of a JavaScript `Date`, which avoids time-zone mix-ups. Text in this
+  shape also sorts in date order, so `happensOn()` can compare days with a
+  plain `<=`. `dateKey()` and `keyToDate()` convert between the two.
+- **Building a month grid.** `renderMonth()` works out how many days the
+  month has (`new Date(year, month + 1, 0)` is the last day of the month) and
+  how many blank boxes go before the 1st, then CSS grid lays the days out in
+  7 columns. `WEEK_STARTS_ON` at the top of `calendar.js` switches the week
+  between Sunday and Monday.
+- **The phone's own formats.** `toLocaleDateString()` and
+  `toLocaleTimeString()` write dates and times the way the phone is set up
+  (12 or 24 hour, day or month first), so there's no format code to keep.
+- **Tick boxes with one name.** Every member box is called `members`, and
+  `FormData.getAll("members")` gives back the ids of the ticked ones.
+- **A sixth database version.** `DB_VERSION` went to 6 to add the `events`
+  store. Everything saved before (members, Library, lists, closet, support plans) is kept.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way
@@ -354,4 +395,5 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Calendar, Inventory
+- Inventory
+- Calendar ideas for later: repeating events (every Tuesday), reminders

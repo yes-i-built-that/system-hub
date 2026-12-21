@@ -22,7 +22,8 @@ const DB_NAME = "system-hub";
 //   3 = lists (added with the Lists page)
 //   4 = closet (added with the Closet page)
 //   5 = support (added with the Support page)
-const DB_VERSION = 5;
+//   6 = events (added with the Calendar page)
+const DB_VERSION = 6;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -53,6 +54,11 @@ function openDB() {
       if (!db.objectStoreNames.contains("support")) {
         db.createObjectStore("support", { keyPath: "id" });
       }
+      // Version 6: the Calendar's events.
+      if (!db.objectStoreNames.contains("events")) {
+        db.createObjectStore("events", { keyPath: "id" });
+      }
+      // Later: if (!db.objectStoreNames.contains("inventory")) { ... }
     };
 
     request.onsuccess = function () {
