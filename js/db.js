@@ -19,8 +19,12 @@ const DB_NAME = "system-hub";
 // The browser then runs onupgradeneeded below to create it.
 //   1 = members
 //   2 = library (added with the Library page)
-//   3 = inventory (added with the Inventory page)
-const DB_VERSION = 3;
+//   3 = lists (added with the Lists page)
+//   4 = closet (added with the Closet page)
+//   5 = support (added with the Support page)
+//   6 = events (added with the Calendar page)
+//   7 = inventory (added with the Inventory page)
+const DB_VERSION = 7;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -39,11 +43,27 @@ function openDB() {
       if (!db.objectStoreNames.contains("library")) {
         db.createObjectStore("library", { keyPath: "id" });
       }
-      // Version 3: the Inventory's items. Same idea: only a new, empty drawer.
+      // Version 3: every item from every list (To-do, Shopping…).
+      if (!db.objectStoreNames.contains("lists")) {
+        db.createObjectStore("lists", { keyPath: "id" });
+      }
+      // Version 4: the Closet's clothes.
+      if (!db.objectStoreNames.contains("closet")) {
+        db.createObjectStore("closet", { keyPath: "id" });
+      }
+      // Version 5: the Support page's plans.
+      if (!db.objectStoreNames.contains("support")) {
+        db.createObjectStore("support", { keyPath: "id" });
+      }
+      // Version 6: the Calendar's events.
+      if (!db.objectStoreNames.contains("events")) {
+        db.createObjectStore("events", { keyPath: "id" });
+      }
+      // Version 7: the Inventory's belongings and supplies.
       if (!db.objectStoreNames.contains("inventory")) {
         db.createObjectStore("inventory", { keyPath: "id" });
       }
-      // Later: if (!db.objectStoreNames.contains("lists")) { ... }
+      // Later: if (!db.objectStoreNames.contains("something")) { ... }
     };
 
     request.onsuccess = function () {

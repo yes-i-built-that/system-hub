@@ -8,8 +8,12 @@ system-hub/
 ├── members.html    The Members page
 ├── backup.html     Make a backup file, or load one back in
 ├── library.html    The Library: glossary, guides, grounding, lore, resources
+├── lists.html      Lists: to-do, shopping, wishlist, packing, chores
+├── calendar.html   Calendar: a month view, events and who they're for
 ├── css/
-│   └── styles.css  One stylesheet shared by every page
+│   ├── styles.css  One stylesheet shared by every page
+│   ├── lists.css   Extra styles only the Lists page uses
+│   └── calendar.css  Extra styles only the Calendar page uses
 ├── manifest.json   The app's name, icons and colours for the Home Screen
 ├── service-worker.js  Lets the app open without internet
 ├── js/
@@ -18,7 +22,9 @@ system-hub/
 │   ├── members.js  The code that makes the Members page work
 │   ├── backup.js   The code that makes the Backup page work
 │   ├── library.js  The code that makes the Library page work
-│   └── library-starters.js  The starter pages the Library begins with
+│   ├── library-starters.js  The starter pages the Library begins with
+│   ├── lists.js    The code that makes the Lists page work
+│   └── calendar.js The code that makes the Calendar page work
 └── icons/          Home Screen icons, drawn from logo.svg
 ```
 
@@ -213,6 +219,162 @@ New things this step teaches:
 - **`<details>` for a tidy page.** Each page and the "Add a page" form are
   `<details>`, so only titles show until something is tapped.
 
+## Lists
+
+Home → Lists. There are five lists, the same as the Notion hub: **To-do**,
+**Shopping**, **Wishlist**, **Packing** and **Chores**. Each item can be
+for one or more members, for the **collective** (everyone), or both.
+
+- **Adding:** type in the box at the top and tap **Add**. It goes into the
+  list you're looking at (To-do if "All" is picked), for the person shown
+  under the box. "Add an item with details" further down lets you pick the
+  list and who it's for, and add a due date, the energy it needs (Low spoon,
+  Medium, High spoon) and notes.
+- **Ticking off:** tap the box (or the words). The item is crossed out, then
+  hides. Tick **Show ticked-off items** to see them again and untick one.
+- **Whose items:** starts on whoever is picked in "Who's here?" and shows
+  their items plus the collective's. Pick "Everyone's" to see it all, or
+  "Collective only". Switching "Who's here?" switches this too.
+- **Energy:** pick "Low spoon" on a low day to see only the easy things.
+- **Due dates:** items due soonest come first; late ones say **Overdue**.
+- **Editing and deleting:** tap **Edit** on an item. Its "Delete item"
+  button is in the form, out of the way of your thumb while ticking.
+  **Delete ticked-off items** clears the done items you're looking at
+  (handy after a shop).
+
+New things this step teaches:
+
+- **One store for many lists.** Every item from every list lives in one
+  `lists` store, with a `list` field saying which list it's in. Moving an
+  item from Wishlist to Shopping is just changing that field, and a new kind
+  of list is one line in `LISTS` at the top of `lists.js`, with no database
+  change. `DB_VERSION` went up to 3 to create the store.
+- **Checkboxes in forms.** An unticked checkbox isn't sent at all, so
+  `data.has("collective")` means "was it ticked?". Several boxes with the
+  same `name` (one per member) come back together with `data.getAll("members")`.
+- **A name to avoid.** The input is called `text`, not `item`, because
+  `form.elements.item` is already a built-in function of every form, so an
+  input with that name can't be reached that way. (Found while testing!)
+- **Sorting with a compare function.** `compareItems()` tells `sort()` which
+  of two items goes first: not-done before done, then by due date.
+- **Dates as text.** A date box gives `"2026-12-24"`. Written that way, dates
+  sort correctly as plain text, so "is it overdue?" is just
+  `item.due < todayText()`.
+- **A page's own stylesheet.** `css/lists.css` holds the styles only this
+  page uses, so `styles.css` stays shared and tidy.
+
+## The Closet
+
+Home → Closet. Every piece of clothing (and dog gear!) gets a card with who
+wears it, its colour, aesthetic, whether it's sensory-safe, its condition,
+where it's kept, notes, and an optional photo. The fields match the Closet
+database in the Notion hub.
+
+- **Whose is it?** Tick one or more members under **Worn by**, or tick
+  **Shared** if anyone can wear it. New items start ticked for whoever is
+  picked in "Who's here?", which saves a tap.
+- **Finding things.** The top row of buttons is *whose*: **Everyone's**,
+  **Shared**, or a member. Picking a member shows their clothes *and* the
+  shared ones, since the question is usually "what can I wear?". The second
+  row is the category (Top, Bottom, Outerwear, Shoes, Accessory, Cosplay,
+  Dog gear). **Search** looks through every field, including names.
+- **Aesthetic** works like Roles on the Members page: pick from Cozy,
+  Cottagecore, Techwear, Alt, Kidcore, or add your own with "Custom…".
+- **Photos** can be taken with the camera or picked from the library.
+  Closet items (photos included) are in backups automatically.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` went to 4 and
+  `onupgradeneeded` adds a `closet` store. Members and Library pages stay put.
+- **Tick boxes that share a name.** Every member box is called `wornBy`, and
+  `FormData.getAll("wornBy")` returns all the ticked ones as a list.
+- **Shrinking photos with a `<canvas>`.** `shrinkPhoto()` in `closet.js`
+  draws the photo at most 800px wide and saves it as JPEG text (a *data
+  URL*). A phone photo goes from a few MB to about 100 KB, and because it's
+  text it fits straight into backup files.
+- **A gotcha worth knowing:** the item's name box is called `name`, not
+  `item`, because `form.elements.item` is already a built-in function on
+  every form. Using it would quietly break editing.
+- **Settings lists again.** `CATEGORIES` and `AESTHETICS` at the top of
+  `closet.js` build the buttons and drop-downs. Add a line to add a choice.
+
+## Support page
+
+Home → Support. This is for plans written ahead of time, so nobody has to
+work things out in a hard moment. It copies the Notion hub's "Support &
+Accessibility" table. Each plan has:
+
+- a **Title** and a **Type**: Shutdown/meltdown plan, Sensory plan,
+  Routine, Visual schedule, Accommodation, Script or Safe foods
+- **Use when**: when to reach for it. It shows under the title, so you can
+  read it without opening the plan.
+- **Who it's for**: Collective, any members, or both
+- **Notes**: the plan itself
+
+**Fill in a template** puts a starting point for the chosen type into Notes,
+with the bits to fill in [in square brackets]. For **Routines** and **Visual
+schedules**, each line of Notes becomes a step you can tick off. The ticks
+aren't saved, so the routine starts fresh each time the page opens.
+
+When someone is picked in "Who's here?", a tick box appears at the top:
+**Only show plans for [name] and the Collective**. Grounding exercises stay
+in the Library, and the Support page links there instead of copying them.
+Support plans are included in backups automatically.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` in `db.js` went from 4 to 5
+  to add the `support` store. Each upgrade only adds what's missing, so a
+  phone on an older version keeps everything and just gets the new store.
+- **Many tick boxes, one name.** Every member tick box is called `members`,
+  and `FormData.getAll("members")` gives back an array of the ticked ones.
+- **Listening on the whole page.** The "Who's here?" drop-down is built by
+  `theme.js` after the page loads, so `support.js` listens for `change`
+  events on the whole `document` and checks where they came from. Events
+  "bubble up" from the element that changed to the page around it.
+- **`:has()` in CSS.** `label:has(input:checked)` means "a label that
+  contains a ticked box", which is how ticked steps get crossed out with no
+  JavaScript.
+
+## The Calendar
+
+Home → Calendar. The month is at the top: tap **‹** and **›** to move between
+months, **Today** to jump back, and any day to see what's on it. Days with
+events get little coloured dots (a member's colour, or the theme colour for
+collective events). **Coming up** lists the next five events from today.
+
+**Show** picks whose events to see: everyone's, collective ones only, or
+one member's (their own events plus the collective ones). Handy when
+someone fronts and only wants to see what's relevant to them.
+
+Tap an event to open it, then **Edit** or **Delete**. **Add an event on this
+day** opens the form with that date filled in, and ticks whoever is picked in
+"Who's here?". The fields match the Calendar database in the Notion hub:
+what, type (School, Appointment, Social, Spiritual, Hobby, Rest day, Other),
+date, all day or a start and end time, an optional last day for things that
+run over several days, where, who it's for (Collective and/or members),
+sensory prep and notes. Events are included in backups automatically.
+
+New things this step teaches:
+
+- **Dates as text.** Events save their day as text like `"2026-12-21"`
+  instead of a JavaScript `Date`, which avoids time-zone mix-ups. Text in this
+  shape also sorts in date order, so `happensOn()` can compare days with a
+  plain `<=`. `dateKey()` and `keyToDate()` convert between the two.
+- **Building a month grid.** `renderMonth()` works out how many days the
+  month has (`new Date(year, month + 1, 0)` is the last day of the month) and
+  how many blank boxes go before the 1st, then CSS grid lays the days out in
+  7 columns. `WEEK_STARTS_ON` at the top of `calendar.js` switches the week
+  between Sunday and Monday.
+- **The phone's own formats.** `toLocaleDateString()` and
+  `toLocaleTimeString()` write dates and times the way the phone is set up
+  (12 or 24 hour, day or month first), so there's no format code to keep.
+- **Tick boxes with one name.** Every member box is called `members`, and
+  `FormData.getAll("members")` gives back the ids of the ticked ones.
+- **A sixth database version.** `DB_VERSION` went to 6 to add the `events`
+  store. Everything saved before (members, Library, lists, closet, support plans) is kept.
+
 ## The Inventory
 
 Home → Inventory. This is for the things we own: comfort items, SSD gear,
@@ -238,9 +400,9 @@ photos take a lot of the phone's storage.
 
 New things this step teaches:
 
-- **Another database upgrade.** `DB_VERSION` in `db.js` went up by one and
-  `onupgradeneeded` creates the `inventory` store. Existing members and
-  Library pages are untouched.
+- **Another database upgrade.** `DB_VERSION` in `db.js` went to 7 and
+  `onupgradeneeded` creates the `inventory` store. Everything saved before
+  (members, Library, lists, closet, support plans, events) is kept.
 - **Tick boxes that share a name.** Every member's tick box is called
   `owners`, and `FormData.getAll("owners")` gives back the list of ticked
   member ids in one go.
@@ -267,9 +429,9 @@ Opening `index.html` by double-clicking usually works, but the reliable way
   opening the app in a different browser, means a different (empty) database.
   Make a backup on the Backup page now and then, and keep the file
   somewhere off the phone.
-- **Adding a new store later:** to add `lists`, raise `DB_VERSION` in `db.js`
-  to 2 and add another `createObjectStore` line in `onupgradeneeded`.
+- **Adding a new store later:** raise `DB_VERSION` in `db.js` by one and add
+  another `createObjectStore` line in `onupgradeneeded`, like `lists` does.
 
 ## Coming next (not built yet)
 
-- Lists, Calendar, Closet, Support pages
+- Calendar ideas for later: repeating events (every Tuesday), reminders
