@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Closet · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Closet</h1>
+  </header>
+
+  <main>
+    <p class="intro">Everything we wear, who wears it, and what feels okay.
+      Items can belong to one or more members, or be shared by everyone.</p>
+
+    <!-- ===== Finding things =====
+         closet.js fills in the "Whose" buttons with members' names, and the
+         category buttons from the CATEGORIES list. -->
+    <nav id="whose-tabs" class="chips" aria-label="Whose clothes"></nav>
+    <nav id="category-tabs" class="chips" aria-label="Categories"></nav>
+
+    <label class="search">
+      Search
+      <input type="search" id="search-input" placeholder="e.g. hoodie, green, soft">
+    </label>
+
+    <!-- ===== The clothes themselves =====
+         closet.js fills this with one group per category. -->
+    <div id="closet-list"></div>
+    <p id="empty-message" class="muted" hidden>Nothing here yet.</p>
+
+    <!-- ===== Adding or editing an item =====
+         Inside <details> so it stays out of the way until it's needed.
+         closet.js opens it when Edit is pressed. The fields match the
+         Closet database in the Notion hub. -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add an item</summary>
+
+      <form id="closet-form">
+        <!-- Empty when adding; holds the item's id when editing. -->
+        <input type="hidden" name="id">
+
+        <label>
+          Item
+          <input type="text" name="name" required placeholder="e.g. Big grey hoodie">
+        </label>
+
+        <label>
+          Category
+          <!-- Options are filled in by closet.js from CATEGORIES. -->
+          <select name="category"></select>
+        </label>
+
+        <!-- ===== Who wears it =====
+             One tick box per member (closet.js makes them). "Shared" means
+             anyone can wear it, so the member boxes are hidden then. -->
+        <div class="field">
+          <span class="field-label">Worn by</span>
+          <label class="check">
+            <input type="checkbox" name="shared">
+            Shared: anyone can wear it
+          </label>
+          <div id="worn-by-boxes" class="check-grid"></div>
+          <p id="no-members-hint" class="hint muted" hidden>Add members on the
+            Members page to tag who wears what.</p>
+        </div>
+
+        <label>
+          Colour
+          <!-- Plain words, not a colour picker: "navy with white stripes"
+               says more than one colour can. -->
+          <input type="text" name="color" placeholder="e.g. black, sage green, rainbow">
+        </label>
+
+        <!-- Aesthetic works like Roles on the Members page: pick from the
+             drop-down, or add your own. -->
+        <div class="field">
+          <label for="aesthetic-select" class="field-label">Aesthetic</label>
+          <select id="aesthetic-select"></select>
+          <div id="custom-aesthetic-row" class="inline-row" hidden>
+            <input type="text" id="custom-aesthetic-input" placeholder="Type an aesthetic">
+            <button type="button" id="add-custom-aesthetic">Add</button>
+          </div>
+          <div id="chosen-aesthetics" class="tags chosen-tags"></div>
+        </div>
+
+        <label>
+          Sensory-safe?
+          <select name="sensorySafe">
+            <option value="">Not sure yet</option>
+            <option>Yes</option>
+            <option>Sometimes</option>
+            <option>No</option>
+          </select>
+        </label>
+
+        <label>
+          Condition
+          <select name="condition">
+            <option value="">Not set</option>
+            <option>Great</option>
+            <option>Worn</option>
+            <option>Needs repair</option>
+          </select>
+        </label>
+
+        <label>
+          Where it's kept
+          <input type="text" name="location" placeholder="e.g. top drawer, laundry, hall hooks">
+        </label>
+
+        <!-- ===== Photo =====
+             accept="image/*" lets the phone offer the camera or photo library.
+             closet.js shrinks the photo before saving it, so it doesn't fill
+             up the phone. -->
+        <div class="field">
+          <label for="photo-input" class="field-label">Photo</label>
+          <input type="file" id="photo-input" accept="image/*">
+          <div id="photo-preview-row" class="photo-preview-row" hidden>
+            <img id="photo-preview" class="closet-photo" alt="Photo of this item">
+            <button type="button" id="remove-photo" class="secondary">Remove photo</button>
+          </div>
+        </div>
+
+        <label>
+          Notes
+          <textarea name="notes" rows="3" placeholder="e.g. tag is scratchy, cut it off; runs small"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add item</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <!-- Order matters: db.js first, because closet.js uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/closet.js"></script>
+</body>
+</html>
