@@ -24,8 +24,9 @@ const DB_NAME = "system-hub";
 //   5 = support (added with the Support page)
 //   6 = events (added with the Calendar page)
 //   7 = inventory (added with the Inventory page)
-//   8 = media (photos, videos and audio for members)
-const DB_VERSION = 8;
+//   8 = moodboards (added with the Closet's aesthetic moodboards)
+//   9 = media (photos, videos and audio for members)
+const DB_VERSION = 9;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -64,7 +65,11 @@ function openDB() {
       if (!db.objectStoreNames.contains("inventory")) {
         db.createObjectStore("inventory", { keyPath: "id" });
       }
-      // Version 8: members' photos, videos and audio (see js/media.js).
+      // Version 8: the Closet's aesthetic moodboards (pictures included).
+      if (!db.objectStoreNames.contains("moodboards")) {
+        db.createObjectStore("moodboards", { keyPath: "id" });
+      }
+      // Version 9: members' photos, videos and audio (see js/media.js).
       if (!db.objectStoreNames.contains("media")) {
         db.createObjectStore("media", { keyPath: "id" });
       }

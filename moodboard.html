@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aesthetic moodboards · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Styles used only on this page, in their own file so styles.css
+       (shared by every page) doesn't need to change. -->
+  <link rel="stylesheet" href="css/moodboard.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <!-- This page lives "inside" the Closet, so the back link goes there. -->
+    <a class="back-link" href="closet.html">← Closet</a>
+    <h1>Moodboards</h1>
+  </header>
+
+  <main>
+    <p class="intro">Aesthetic guides: pictures, colours and links that
+      show a vibe. Each board can be one member's, several members', or the
+      collective's. Pictures are kept on this phone, never uploaded.</p>
+
+    <!-- "Whose" buttons, made by moodboard.js from the members list. -->
+    <nav id="whose-tabs" class="chips" aria-label="Whose boards"></nav>
+
+    <!-- The boards. moodboard.js fills this in. -->
+    <ul id="board-list" class="board-list"></ul>
+    <p id="empty-message" class="muted" hidden>No boards yet.</p>
+
+    <!-- ===== Adding or editing a board ===== -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add a board</summary>
+
+      <form id="board-form">
+        <input type="hidden" name="id">
+
+        <label>
+          Aesthetic
+          <!-- list="aesthetic-names" links this box to the <datalist> below,
+               so the phone suggests aesthetics already used in the Closet.
+               You can still type anything. -->
+          <input type="text" name="title" list="aesthetic-names" required
+                 placeholder="e.g. Cozy, Goblincore, Ash's winter look">
+          <datalist id="aesthetic-names"></datalist>
+        </label>
+        <p class="hint muted">If this matches an aesthetic on Closet items,
+          the board shows those clothes too.</p>
+
+        <!-- Whose board: the collective, and/or any members. -->
+        <div class="field">
+          <span class="field-label">Whose board</span>
+          <label class="check">
+            <input type="checkbox" name="collective">
+            Collective (all of us)
+          </label>
+          <div id="member-boxes" class="check-grid"></div>
+        </div>
+
+        <label>
+          Description
+          <textarea name="description" rows="3"
+                    placeholder="e.g. soft knits, earth tones, layered, mushrooms"></textarea>
+        </label>
+
+        <!-- Colour palette: a row of colour pickers. moodboard.js adds one
+             each time "Add a colour" is tapped. -->
+        <div class="field">
+          <span class="field-label">Colour palette</span>
+          <div id="palette-editor" class="palette-editor"></div>
+          <button type="button" id="add-colour" class="secondary">Add a colour</button>
+        </div>
+
+        <!-- Pictures. "multiple" lets you pick several at once. -->
+        <div class="field">
+          <label for="picture-input" class="field-label">Pictures</label>
+          <input type="file" id="picture-input" accept="image/*" multiple>
+          <p id="picture-status" class="hint muted" hidden></p>
+          <div id="picture-editor" class="picture-grid"></div>
+        </div>
+
+        <label>
+          Links
+          <!-- Pinterest boards, playlists, videos… one per line.
+               Big media like video stays where it is online; the app just
+               keeps the link, so it doesn't fill the phone. -->
+          <textarea name="links" rows="3"
+                    placeholder="One per line, e.g. a Pinterest board or playlist"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add board</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <!-- A pop-up for seeing one picture big. <dialog> is a built-in pop-up
+       box; moodboard.js opens it with showModal() and closes it on a tap. -->
+  <dialog id="viewer" class="viewer">
+    <img id="viewer-image" alt="">
+    <button type="button" id="viewer-close">Close</button>
+  </dialog>
+
+  <!-- Order matters: db.js first, because moodboard.js uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/moodboard.js"></script>
+</body>
+</html>

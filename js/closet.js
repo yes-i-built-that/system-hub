@@ -40,7 +40,8 @@ const CATEGORIES = [
   "Shoes",
   "Accessory",
   "Cosplay",
-  "Dog gear",
+  // "Dog gear" used to be here. It moved to the Inventory page as
+  // "Nonhuman gear". Old Dog gear items still show, under "Other".
 ];
 
 // Built-in aesthetics. Custom ones that anyone adds are remembered too,

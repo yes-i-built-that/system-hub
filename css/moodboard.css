@@ -1,0 +1,113 @@
+/*
+  moodboard.css — styles used only on the Moodboards page.
+
+  Everything shared (colours, buttons, cards, chips, tags, tick boxes) is in
+  styles.css, which moodboard.html loads first. This file only adds what's
+  new here.
+*/
+
+/* ===== The list of boards ===== */
+.board-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.board {
+  background: var(--card);
+  border-radius: var(--radius);
+  margin-bottom: 0.9rem;
+  overflow: hidden;            /* keeps the cover picture inside the rounded corners */
+}
+/* The always-visible part: cover picture on top, then the name. */
+.board > summary {
+  display: block;              /* undo the flex row from styles.css */
+  padding: 0;
+}
+/* No arrow (open or closed): the whole card is the button. */
+.board > summary::before,
+.board[open] > summary::before { content: none; }
+.board-cover {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;           /* fill the space without stretching */
+}
+.board-head { padding: 0.75rem 0.9rem; }
+.board-head h2 { margin: 0 0 0.2rem; font-size: 1.2rem; }
+.board-body { padding: 0 0.9rem 0.9rem; }
+.board-body h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+
+/* ===== Palette ===== */
+.palette { display: flex; gap: 0.3rem; margin-top: 0.4rem; flex-wrap: wrap; }
+.swatch {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--muted);
+}
+.palette-editor { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.palette-pick { display: flex; align-items: center; }
+.palette-pick input[type="color"] { margin: 0; }
+
+/* ===== Pictures ===== */
+/* A grid of square pictures: as many 6rem columns as fit across. */
+.picture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.picture-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;             /* square */
+  object-fit: cover;
+  border-radius: 8px;
+}
+.picture-button { padding: 0; background: none; min-height: 0; border-radius: 8px; }
+/* In the form: each picture has a × in the corner and a "Make cover" button. */
+.picture-edit { position: relative; }
+.picture-remove {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  min-height: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.cover-tag {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  background: var(--card);
+}
+.make-cover { width: 100%; min-height: 32px; margin-top: 0.25rem; padding: 0.2rem; font-size: 0.8rem; }
+
+/* ===== Links and matching clothes ===== */
+.board-links { padding-left: 1.2rem; margin: 0; overflow-wrap: anywhere; }
+.board-links a { color: inherit; }
+.closet-matches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.closet-match {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.25rem;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.closet-match img { width: 1.8rem; height: 1.8rem; border-radius: 50%; object-fit: cover; }
+
+/* ===== Full-screen picture viewer ===== */
+.viewer {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+.viewer::backdrop { background: rgba(0, 0, 0, 0.85); }   /* the dark area behind */
+.viewer img { display: block; max-width: 95vw; max-height: 85vh; border-radius: 8px; }
+.viewer button { display: block; margin: 0.6rem auto 0; }
