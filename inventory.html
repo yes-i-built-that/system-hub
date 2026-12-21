@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Inventory</h1>
+  </header>
+
+  <main>
+    <p class="intro">What we own, who it belongs to, and where it lives.
+      Things can belong to one member, to several, or be shared by everyone.</p>
+
+    <!-- ===== Finding things =====
+         The "Whose" buttons are made by inventory.js: Everything, Shared,
+         then one button per member. -->
+    <nav id="owner-tabs" class="chips" aria-label="Whose things to show"></nav>
+
+    <label class="search">
+      Search
+      <!-- Searches the name, location and notes. -->
+      <input type="search" id="search-input" placeholder="e.g. headphones, desk">
+    </label>
+
+    <!-- inventory.js fills this with one group per category. -->
+    <div id="inventory-list"></div>
+    <p id="empty-message" class="muted" hidden>Nothing here yet.</p>
+
+    <!-- ===== Adding or editing an item =====
+         Inside <details> so it stays tucked away until it's needed.
+         inventory.js opens it when Edit is pressed. -->
+    <details id="form-box" class="card">
+      <summary id="form-title">Add an item</summary>
+
+      <form id="inventory-form">
+        <!-- Empty when adding; holds the item's id when editing. -->
+        <input type="hidden" name="id">
+
+        <label>
+          Item
+          <input type="text" name="name" required placeholder="e.g. Noise-cancelling headphones">
+        </label>
+
+        <label>
+          Category
+          <!-- Options are filled in by inventory.js from CATEGORIES. -->
+          <select name="category"></select>
+        </label>
+
+        <!-- Who it belongs to. "Shared" means everyone's; otherwise tick
+             one or more members. inventory.js adds a tick box per member. -->
+        <fieldset>
+          <legend>Whose is it?</legend>
+          <label class="check">
+            <input type="checkbox" name="shared">
+            Shared (belongs to everyone)
+          </label>
+          <div id="owner-boxes" class="check-grid"></div>
+          <p class="hint muted">Leave all of these empty if you're not sure yet.</p>
+        </fieldset>
+
+        <label>
+          Where it lives
+          <!-- A text box with suggestions. "list" links it to the
+               <datalist> below, so you can pick a usual place or type a
+               new one. -->
+          <input type="text" name="location" list="location-suggestions" placeholder="e.g. Desk">
+        </label>
+        <datalist id="location-suggestions"></datalist>
+
+        <label>
+          How many
+          <!-- inputmode="numeric" shows the number keypad on phones. -->
+          <input type="number" name="quantity" min="0" step="1" inputmode="numeric" value="1">
+        </label>
+
+        <label>
+          Condition
+          <select name="condition"></select>
+        </label>
+
+        <label>
+          Notes
+          <textarea name="notes" rows="3" placeholder="Where it came from, how to use it, who to ask first…"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Add item</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <!-- Order matters: db.js first, then the code that uses it. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>

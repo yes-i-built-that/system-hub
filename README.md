@@ -375,6 +375,45 @@ New things this step teaches:
 - **A sixth database version.** `DB_VERSION` went to 6 to add the `events`
   store. Everything saved before (members, Library, lists, closet, support plans) is kept.
 
+## The Inventory
+
+Home → Inventory. This is for the things we own: comfort items, SSD gear,
+craft supplies, tech, books, spiritual things and anything else. The fields
+match the Inventory database in the Notion hub.
+
+- **Whose is it?** Tick **Shared** if it belongs to everyone, or tick one or
+  more members. Leave them all empty if nobody's sure yet. A new item starts
+  ticked for whoever is picked in "Who's here?".
+- **The buttons at the top** (Everything, Shared, then each member) show just
+  those things. **Search** looks through names, places and notes.
+- **Where it lives** suggests the usual places (Bedroom, Closet, Desk,
+  Backpack, Altar, Elsewhere), but you can type any place. A new place is
+  suggested next time too.
+- **− and +** on each item change how many there are without opening the
+  form, handy for supplies that get used up.
+- **Condition** only shows on the card when it's "Worn" or "Needs repair",
+  so things that need fixing stand out.
+
+Items are grouped by category and sorted A to Z. They're included in
+backups automatically. Notion's **Photo** field isn't here yet, because
+photos take a lot of the phone's storage.
+
+New things this step teaches:
+
+- **Another database upgrade.** `DB_VERSION` in `db.js` went to 7 and
+  `onupgradeneeded` creates the `inventory` store. Everything saved before
+  (members, Library, lists, closet, support plans, events) is kept.
+- **Tick boxes that share a name.** Every member's tick box is called
+  `owners`, and `FormData.getAll("owners")` gives back the list of ticked
+  member ids in one go.
+- **`<datalist>`.** A text box with suggestions: pick one or type your own.
+  `fillLocationSuggestions()` in `inventory.js` builds the list.
+- **Number boxes.** `<input type="number">` with `inputmode="numeric"` brings
+  up the number keypad, and `parseInt` turns the typed text into a number.
+- **Settings lists again.** `CATEGORIES`, `CONDITIONS` and `LOCATIONS` at the
+  top of `inventory.js` drive the drop-downs and the groups. To add a
+  category, add a line there.
+
 ## Try it yourself
 
 Opening `index.html` by double-clicking usually works, but the reliable way
@@ -395,5 +434,4 @@ Opening `index.html` by double-clicking usually works, but the reliable way
 
 ## Coming next (not built yet)
 
-- Inventory
 - Calendar ideas for later: repeating events (every Tuesday), reminders
