@@ -8,6 +8,7 @@
   <title>The Void Hub</title>
   <!-- One shared stylesheet for every page, so the whole app looks the same. -->
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/member.css">
   <!-- theme.js runs here in the <head>, before the page is drawn, so the
        chosen member's colours are ready straight away (no flash of grey). -->
   <script src="js/theme.js"></script>
@@ -30,23 +31,46 @@
   </header>
 
   <main>
-    <p class="intro">Welcome home. Pick a section.</p>
+    <!-- Two tabs, shown when someone is picked in the profile switcher:
+         their own things, and everything for the whole system. With no one
+         picked, there's only the menu. home.js runs all of this. -->
+    <nav id="home-tabs" class="chips home-tabs" aria-label="Whose things" hidden>
+      <button type="button" class="chip" id="mine-tab"></button>
+      <button type="button" class="chip" id="collective-tab">Collective</button>
+    </nav>
 
-    <!-- The home page is just a menu of links. Sections we haven't built yet are greyed out. -->
+    <!-- The individual tab. -->
+    <section id="mine" hidden>
+      <a id="my-page" class="menu-item my-page"></a>
+      <div id="my-things"></div>
+    </section>
+
+    <!-- The collective tab: the menu, the same as always. -->
+    <section id="collective">
+      <p class="intro">Welcome home. Pick a section.</p>
+
+    <!-- The home page is just a menu of links. -->
     <nav class="menu">
       <a class="menu-item" href="members.html">Members</a>
       <a class="menu-item" href="lists.html">Lists</a>
       <a class="menu-item" href="calendar.html">Calendar</a>
       <a class="menu-item" href="closet.html">Closet</a>
       <a class="menu-item" href="inventory.html">Inventory</a>
+      <a class="menu-item" href="media.html">Media</a>
       <a class="menu-item" href="support.html">Support</a>
       <a class="menu-item" href="library.html">Library</a>
       <a class="menu-item" href="backup.html">Backup</a>
     </nav>
+    </section>
   </main>
 
   <script src="js/app.js"></script>
-  <!-- db.js is needed here too, so the "Who's here?" picker can list members. -->
+  <!-- db.js is needed here too, so the profile switcher can list members. -->
   <script src="js/db.js"></script>
+  <script src="js/member-info.js"></script>
+  <!-- These two build the cards in the individual tab. -->
+  <script src="js/event-dates.js"></script>
+  <script src="js/things.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/member.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings =====
+       manifest.json holds the app's name, icons and colours. -->
+  <link rel="manifest" href="manifest.json">
+  <!-- The colour of the phone's status bar area while the app is open. -->
+  <meta name="theme-color" content="#3a3a3a">
+  <!-- iPhones use these instead of (or as well as) the manifest. -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="members.html">← Members</a>
+  </header>
+
+  <!--
+    One page, used for every member. It's like a picture frame: the address
+    says whose picture to put in it (member.html#their-id), and member.js
+    reads that and fills in the empty boxes below.
+  -->
+  <main>
+    <p id="not-found" class="card" hidden>This member isn't here any more.
+      Go back to <a href="members.html">Members</a>.</p>
+
+    <div id="profile" hidden>
+      <!-- Banner, picture, name, pronouns, roles and buttons. -->
+      <section id="profile-head" class="profile-head"></section>
+
+      <!-- Three tabs, so only one part shows at a time. data-tab holds the
+           id of the section each button opens. -->
+      <nav class="chips profile-tabs" aria-label="Parts of this page">
+        <button type="button" class="chip" data-tab="about" aria-pressed="true">About</button>
+        <button type="button" class="chip" data-tab="things" aria-pressed="false">Things</button>
+        <button type="button" class="chip" data-tab="media" aria-pressed="false">Media</button>
+      </nav>
+
+      <section id="about"></section>
+
+      <!-- Their own lists, events, clothes and so on. Collective things
+           stay on the shared pages. -->
+      <section id="things" hidden></section>
+
+      <!-- gallery.js fills this in. -->
+      <section id="media" hidden></section>
+    </div>
+  </main>
+
+  <!-- Scripts go at the end so the HTML above already exists when they run.
+       Order matters: member.js uses all the others, so it's last. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/event-dates.js"></script>
+  <script src="js/member-info.js"></script>
+  <script src="js/things.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/member.js"></script>
+</body>
+</html>

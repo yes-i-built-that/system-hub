@@ -106,12 +106,7 @@ function fillWrittenBySelect() {
 // Whoever is picked in "Who's here?" (saved by theme.js), so new pages are
 // signed by them unless someone changes it.
 function whoIsHere() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("system-hub-theme"));
-    return saved ? saved.memberId : "";
-  } catch (error) {
-    return "";
-  }
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 function memberName(id) {

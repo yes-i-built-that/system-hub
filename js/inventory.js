@@ -105,18 +105,15 @@ function memberName(id) {
 // the buttons and tick boxes, but their names still show on old items.
 function activeMembers() {
   return members.filter(function (m) {
+    // The exception: we came here from that member's own page.
+    if (m.id === HubTheme.linkedMember()) return true;
     return m.status !== "Fused" && m.status !== "Dormant";
   });
 }
 
 // Whoever is picked in "Who's here?" (saved by theme.js).
 function whoIsHere() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("system-hub-theme"));
-    return saved ? saved.memberId : "";
-  } catch (error) {
-    return "";
-  }
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 // ---- Building the buttons and the form's choices ----
@@ -529,13 +526,9 @@ async function start() {
   renderInventory();
 }
 
-// When someone picks a name in "Who's here?", switch to their space.
-// That drop-down is built by theme.js after the page loads, so we listen
-// on the whole page and check where the change came from. (Events "bubble
-// up" from the element that changed to everything around it.)
-document.addEventListener("change", function (event) {
-  if (!event.target.closest("#theme-picker")) return;
-  const id = event.target.value;
+// When someone switches profile (theme.js), go to their space.
+document.addEventListener("memberswitch", function (event) {
+  const id = event.detail;
   showSpace(activeMembers().some(function (m) { return m.id === id; }) ? id : "all");
 });
 

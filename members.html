@@ -29,8 +29,9 @@
   </header>
 
   <main>
-    <!-- The list of members. JavaScript fills these in. -->
-    <section>
+    <!-- The list of members. JavaScript fills these in. Each one is a link
+         to that member's own page (member.html). -->
+    <section id="everyone-section">
       <h2>Everyone</h2>
       <p id="empty-message" class="muted">No members yet. Add the first one below.</p>
       <ul id="member-list" class="member-list"></ul>
@@ -38,8 +39,9 @@
 
     <!-- "Add a member" lives below the list, folded away inside a <details>
          so it doesn't take up the screen every day. The <summary> is the
-         part you tap, the same as "Add an item" on the other pages. It opens on its own when there are no members yet, and when
-         someone taps Edit on a member. -->
+         part you tap, the same as "Add an item" on the other pages. It opens on
+         its own when there are no members yet. "Edit" on a member's page
+         also comes here, with this form filled in and the list hidden. -->
     <details id="member-panel" class="card">
       <summary id="form-title">Add a member</summary>
       <!-- The form for adding a member, or editing one.
@@ -99,12 +101,50 @@
             <div id="chosen-roles" class="tags"></div>
           </div>
 
+        </fieldset>
+
+        <!-- How their own page looks. -->
+        <details id="style-section">
+          <summary>Their page's style</summary>
+
+          <!-- members.js makes these two work. The photos are shrunk and
+               saved with the member. -->
+          <label>
+            Profile picture
+            <input type="file" id="avatar-input" accept="image/*">
+          </label>
+          <div id="avatar-row" class="photo-preview-row" hidden>
+            <img class="closet-photo" alt="Chosen profile picture">
+            <button type="button" class="secondary">Remove picture</button>
+          </div>
+
+          <label>
+            Banner picture
+            <input type="file" id="banner-input" accept="image/*">
+          </label>
+          <p class="hint muted">The wide picture at the top. Without one, it's a fade of their colour.</p>
+          <div id="banner-row" class="photo-preview-row" hidden>
+            <img class="closet-photo" alt="Chosen banner picture">
+            <button type="button" class="secondary">Remove banner</button>
+          </div>
+
+          <label>
+            A few words
+            <input type="text" name="motto" maxlength="150" placeholder="a quote, a mood, a hello">
+          </label>
+
+          <label>
+            Font
+            <!-- members.js fills this in from the FONTS list in theme.js. -->
+            <select name="font"></select>
+          </label>
+
           <label>
             Colour
             <input type="color" name="color" value="#7c6cf0">
           </label>
-          <p class="hint muted">This is also their theme colour: the top bar and
-            buttons turn this colour when they pick their name in "Who's here?".</p>
+          <p class="hint muted">The colour of their page, and of the whole app when
+            they pick their name in "Who's here?".</p>
 
           <label>
             Theme background
@@ -121,7 +161,7 @@
             Background colour
             <input type="color" name="themeBackground" value="#2a2433">
           </label>
-        </fieldset>
+        </details>
 
         <!-- <details> makes a section you can open and close.
              These are optional, so they start closed to keep the form short. -->
@@ -210,32 +250,12 @@
     </section>
   </main>
 
-  <!-- One hidden file picker, shared by every member's "Add media" button.
-       accept= limits it to photos, videos and audio. "multiple" lets you
-       pick several at once. -->
-  <input type="file" id="media-input" accept="image/*,video/*,audio/*" multiple hidden>
-
-  <!-- The media viewer. A <dialog> is a box that pops up over the page;
-       members.js opens it with showModal() and closes it with close(). -->
-  <dialog id="media-viewer" class="media-viewer">
-    <div id="media-view-box" class="media-view-box"></div>
-    <p id="media-view-info" class="muted"></p>
-    <label>
-      Caption
-      <input type="text" id="media-caption" placeholder="optional">
-    </label>
-    <div class="button-row">
-      <button type="button" id="media-save">Save caption</button>
-      <button type="button" id="media-delete" class="danger">Delete</button>
-      <button type="button" id="media-close" class="secondary">Close</button>
-    </div>
-  </dialog>
-
   <!-- Scripts go at the end so the HTML above already exists when they run.
        Order matters: db.js first, because members.js uses it. -->
   <script src="js/app.js"></script>
   <script src="js/db.js"></script>
-  <script src="js/media.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/member-info.js"></script>
   <script src="js/members.js"></script>
 </body>
 </html>

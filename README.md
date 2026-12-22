@@ -5,13 +5,16 @@
 ```
 system-hub/
 ├── index.html      Home page: a menu linking to each section
-├── members.html    The Members page
+├── members.html    The Members list, and the form to add or edit someone
+├── member.html     One member's own page (used for every member)
+├── media.html      Everyone's photos, videos, audio and links in one place
 ├── backup.html     Make a backup file, or load one back in
 ├── library.html    The Library: glossary, guides, grounding, lore, resources
 ├── lists.html      Lists: to-do, shopping, wishlist, packing, chores
 ├── calendar.html   Calendar: a month view, events and who they're for
 ├── css/
 │   ├── styles.css  One stylesheet shared by every page
+│   ├── member.css  Extra styles only a member's own page uses
 │   ├── lists.css   Extra styles only the Lists page uses
 │   └── calendar.css  Extra styles only the Calendar page uses
 ├── manifest.json   The app's name, icons and colours for the Home Screen
@@ -20,6 +23,13 @@ system-hub/
 │   ├── app.js      Small bits every page needs (switches on the service worker)
 │   ├── db.js       Saving and loading data (IndexedDB). Shared by every page.
 │   ├── members.js  The code that makes the Members page work
+│   ├── member.js   The code that makes a member's own page work
+│   ├── member-info.js  What a member record looks like (shared)
+│   ├── home.js     The two tabs on the home page
+│   ├── things.js   One member's own things, as cards (Home and their page)
+│   ├── gallery.js  The media grid and viewer (their page and the Media page)
+│   ├── media-page.js  Whose media the Media page shows
+│   ├── event-dates.js  Working out which days events land on (shared)
 │   ├── backup.js   The code that makes the Backup page work
 │   ├── library.js  The code that makes the Library page work
 │   ├── library-starters.js  The starter pages the Library begins with
@@ -509,11 +519,11 @@ away again after Save or Cancel. In `js/members.js` that's just
 
 ## Member media (photos, videos, audio)
 
-Every member card has a **Media** section. Tap it, then "Add photos,
-videos or audio" to pick files from the phone. Tap a preview to see it
-full size, add a caption, or delete it.
+Every member's page has a **Media** tab. "Add photos, videos or audio" picks
+files from the phone. Tap a preview to see it bigger, add a caption, or
+delete it.
 
-How it works (`js/media.js`, plus the "Media" part of `js/members.js`):
+How it works (`js/media.js`, plus `js/gallery.js`):
 
 - **Files are copied into the app.** IndexedDB can store real files, which
   the browser calls *Blobs*. They go in a new store called `media`, one
@@ -534,8 +544,78 @@ How it works (`js/media.js`, plus the "Media" part of `js/members.js`):
   app's data when the phone is low on space.
 
 Things to know: big videos take up a lot of space on the phone and make
-backup files big and slow, so the app asks before adding anything over
-50 MB. Deleting a member also deletes their media (it asks first).
+backup files big and slow, so the app asks before adding a video or audio
+file over 20 MB. Deleting a member also deletes their media (it asks first).
+
+## A page for each member
+
+Tapping someone on the Members list opens their own page, in their own
+colours and font, with three tabs:
+
+- **About**: everything from the form, in cards. Triggers start folded.
+- **Things**: *their* events, list items, clothes, moodboards, belongings and
+  support plans. Collective things stay on the shared pages.
+- **Media**: their photos, videos, audio and links.
+
+"Switch to Ash" picks them in "Who's here?", so the whole app takes on their
+look and the home page greets them. Under Edit, "Their page's style" has a
+profile picture, banner, a few words, a font and their colours.
+
+What this step teaches:
+
+- **One page, many members.** There's one `member.html`, and the address says
+  whose page to show: `member.html#their-id`. `member.js` reads the part after
+  the `#` (`location.hash`), fetches that member and fills in the page.
+- **Why `#` and not `?`** Browsers send everything before the `#` to the
+  website, but never what comes after it. So the id stays on the phone.
+- **Nothing is stored twice.** The Things tab looks through the other stores
+  for records with this member's id. "See all" opens the full page with
+  `#who=their-id`, and `HubTheme.linkedMember()` in `theme.js` tells that page
+  who to start on.
+- **Sharing code.** When two pages need the same function, it moves into its
+  own file that both load: `member-info.js` and `event-dates.js`.
+- **`{ ...old, name: "Ash" }`** copies everything from `old`, then changes only
+  what's listed. Saving the form uses it so no detail gets lost.
+
+## Switching profiles
+
+The round picture at the top of every page is the profile switcher. Tap it,
+tap a name, and the app becomes theirs, like switching accounts in a social
+media app. It only changes what you're looking at. Nothing is ever deleted or
+moved by switching.
+
+- **Home has two tabs** when someone is picked. The one with their name holds
+  only their own things. **Collective** is the same menu as always.
+- On a member's page, switching goes to the new person's page.
+- **How pages find out:** `switchTo()` in `theme.js` sends out our own event,
+  `memberswitch`. Any page can listen for it with `addEventListener`, the same
+  way it listens for taps. So `theme.js` doesn't need to know what each page does.
+
+## The Media page
+
+`media.html` shows everyone's media in one gallery, with buttons for
+Collective and each member. It's the same `media` store as the members' own
+pages, so a photo added in one place shows in both. Collective media is saved
+with `memberId: "collective"`. The grid and viewer are in `js/gallery.js`,
+written once and used by both pages.
+
+## Saving space: smaller photos and links
+
+A phone photo can be 2 to 5 MB, which adds up. Two things help:
+
+1. **Photos are shrunk when you add them** to at most 1600 pixels on the
+   longest side (`MEDIA_MAX_SIZE` in `js/media.js`). In our test a 2.5 MB photo
+   became 0.3 MB. The original stays in the camera roll. Photos added before
+   this change are left exactly as they were.
+2. **"Add a link instead"** saves only a web address, with an optional tiny
+   preview. Good for long videos and whole albums. It needs internet to open,
+   it stops working if the online copy is deleted, and that site's sharing
+   settings decide who else can see it. The app doesn't contact the site
+   until you tap Open.
+
+**Why can't it link to the camera roll?** Phones don't let websites do that.
+When you pick a photo, the browser hands the app a copy, never the photo's
+place in the Photos app.
 
 ## Try it yourself
 
