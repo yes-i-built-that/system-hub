@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/member.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings =====
+       manifest.json holds the app's name, icons and colours. -->
+  <link rel="manifest" href="manifest.json">
+  <!-- The colour of the phone's status bar area while the app is open. -->
+  <meta name="theme-color" content="#3a3a3a">
+  <!-- iPhones use these instead of (or as well as) the manifest. -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Media</h1>
+  </header>
+
+  <main>
+    <p class="intro">Photos, videos, audio and links, for each member and for
+      the collective.</p>
+
+    <!-- media-page.js makes these: Everyone, Collective, then each member. -->
+    <nav id="whose-tabs" class="chips" aria-label="Whose media"></nav>
+
+    <!-- gallery.js fills this in, the same as on a member's own page. -->
+    <section id="media"></section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/member-info.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/media-page.js"></script>
+</body>
+</html>

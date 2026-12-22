@@ -7,6 +7,7 @@ system-hub/
 ├── index.html      Home page: a menu linking to each section
 ├── members.html    The Members list, and the form to add or edit someone
 ├── member.html     One member's own page (used for every member)
+├── media.html      Everyone's photos, videos, audio and links in one place
 ├── backup.html     Make a backup file, or load one back in
 ├── library.html    The Library: glossary, guides, grounding, lore, resources
 ├── lists.html      Lists: to-do, shopping, wishlist, packing, chores
@@ -24,7 +25,10 @@ system-hub/
 │   ├── members.js  The code that makes the Members page work
 │   ├── member.js   The code that makes a member's own page work
 │   ├── member-info.js  What a member record looks like (shared)
-│   ├── home.js     The "Hi, Ash" card on the home page
+│   ├── home.js     The two tabs on the home page
+│   ├── things.js   One member's own things, as cards (Home and their page)
+│   ├── gallery.js  The media grid and viewer (their page and the Media page)
+│   ├── media-page.js  Whose media the Media page shows
 │   ├── event-dates.js  Working out which days events land on (shared)
 │   ├── backup.js   The code that makes the Backup page work
 │   ├── library.js  The code that makes the Library page work
@@ -519,7 +523,7 @@ Every member's page has a **Media** tab. "Add photos, videos or audio" picks
 files from the phone. Tap a preview to see it bigger, add a caption, or
 delete it.
 
-How it works (`js/media.js`, plus the "Media" part of `js/member.js`):
+How it works (`js/media.js`, plus `js/gallery.js`):
 
 - **Files are copied into the app.** IndexedDB can store real files, which
   the browser calls *Blobs*. They go in a new store called `media`, one
@@ -572,6 +576,28 @@ What this step teaches:
   own file that both load: `member-info.js` and `event-dates.js`.
 - **`{ ...old, name: "Ash" }`** copies everything from `old`, then changes only
   what's listed. Saving the form uses it so no detail gets lost.
+
+## Switching profiles
+
+The round picture at the top of every page is the profile switcher. Tap it,
+tap a name, and the app becomes theirs, like switching accounts in a social
+media app. It only changes what you're looking at. Nothing is ever deleted or
+moved by switching.
+
+- **Home has two tabs** when someone is picked. The one with their name holds
+  only their own things. **Collective** is the same menu as always.
+- On a member's page, switching goes to the new person's page.
+- **How pages find out:** `switchTo()` in `theme.js` sends out our own event,
+  `memberswitch`. Any page can listen for it with `addEventListener`, the same
+  way it listens for taps. So `theme.js` doesn't need to know what each page does.
+
+## The Media page
+
+`media.html` shows everyone's media in one gallery, with buttons for
+Collective and each member. It's the same `media` store as the members' own
+pages, so a photo added in one place shows in both. Collective media is saved
+with `memberId: "collective"`. The grid and viewer are in `js/gallery.js`,
+written once and used by both pages.
 
 ## Saving space: smaller photos and links
 

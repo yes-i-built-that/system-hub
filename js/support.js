@@ -224,15 +224,11 @@ function updateHereFilter() {
 
 hereOnly.addEventListener("change", renderSupport);
 
-// theme.js builds the "Who's here?" drop-down after this file runs, so we
-// can't grab it directly. Instead we listen on the whole page: a "change"
-// event "bubbles up" from the drop-down to the document, and we check
-// whether it came from inside #theme-picker.
-document.addEventListener("change", function (event) {
-  if (event.target.closest("#theme-picker")) {
-    updateHereFilter();
-    renderSupport();
-  }
+// When someone switches profile, theme.js sends out a "memberswitch" event.
+// We listen for it here to update the tick box and the list.
+document.addEventListener("memberswitch", function () {
+  updateHereFilter();
+  renderSupport();
 });
 
 // ---- 2. Draw the list ----

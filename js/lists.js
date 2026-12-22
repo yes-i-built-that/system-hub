@@ -523,12 +523,10 @@ whoseFilter.addEventListener("change", function () {
 energyFilter.addEventListener("change", renderLists);
 showDone.addEventListener("change", renderLists);
 
-// When someone new picks their name in "Who's here?" (built by theme.js),
-// switch "Whose items" to them. We listen on the whole page because the
-// picker is added after this file runs. Picking no one shows everyone's.
-document.addEventListener("change", function (event) {
-  if (!event.target.closest("#theme-picker")) return;
-  const id = event.target.value;
+// When someone switches profile (theme.js), switch "Whose items" to them.
+// Picking no one shows everyone's.
+document.addEventListener("memberswitch", function (event) {
+  const id = event.detail;
   whoseFilter.value = id && findMember(id) ? id : "all";
   whoseFilter.dispatchEvent(new Event("change"));
 });

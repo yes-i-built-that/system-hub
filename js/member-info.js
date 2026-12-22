@@ -67,24 +67,8 @@ function memberPageLink(id) {
 
 // ---- Small builders ----
 
-// Their profile picture in a circle, or their first letter on their colour.
-function buildAvatar(member) {
-  if (member.avatar) {
-    const img = document.createElement("img");
-    img.className = "avatar";
-    img.src = member.avatar;
-    img.alt = ""; // their name is always right beside it
-    return img;
-  }
-  const circle = document.createElement("span");
-  circle.className = "avatar";
-  circle.style.background = member.color;
-  circle.style.color = readableTextOn(member.color); // from theme.js
-  // Array.from splits text into whole characters, so an emoji isn't cut in half.
-  circle.textContent = (Array.from(member.name)[0] || "?").toUpperCase();
-  circle.setAttribute("aria-hidden", "true");
-  return circle;
-}
+// (buildAvatar, the round profile picture, is in theme.js, because the
+// profile switcher on every page uses it.)
 
 function makeLine(text, className) {
   const p = document.createElement("p");
@@ -98,4 +82,13 @@ function makeTag(text, extraClass) {
   span.className = "tag" + (extraClass ? " " + extraClass : "");
   span.textContent = text;
   return span;
+}
+
+function makeButton(text, className, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  if (className) button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
 }

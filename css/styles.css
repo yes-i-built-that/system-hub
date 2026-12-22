@@ -246,21 +246,57 @@ details[open] > summary::before { content: "▾"; }
 /* Keep the line breaks people type in their notes. */
 .pre-line { white-space: pre-line; }
 
-/* ===== "Who's here?" picker in the top bar ===== */
-.theme-picker {
-  margin: 0 0 0 auto;     /* "auto" on the left pushes it to the right edge */
+/* ===== The profile switcher ("Who's here?") ===== */
+/* The button in the top bar: a small picture and a name. */
+.switcher-button {
+  margin-left: auto;      /* "auto" pushes it to the right edge */
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.9rem;
+  gap: 0.5rem;
+  max-width: 60%;
+  padding: 0.25rem 0.8rem 0.25rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--on-accent);
   font-weight: 600;
 }
-.theme-picker select {
-  width: auto;
-  margin: 0;
-  padding: 0.3rem 0.5rem;
-  min-height: 36px;
+.switcher-button span:not(.avatar), .switcher-row span:not(.avatar) {
+  overflow: hidden;
+  text-overflow: ellipsis;   /* a very long name ends in … */
+  white-space: nowrap;
 }
+.switcher-button > span:first-child:not(.avatar) { padding-left: 0.4rem; }
+.switcher-button .avatar { width: 2rem; height: 2rem; font-size: 1rem; border: 1px solid var(--on-accent); }
+
+/* The list slides over the bottom of the screen, close to your thumb. */
+.switcher {
+  width: min(40rem, 100vw);
+  max-width: none;
+  max-height: 80vh;
+  margin: auto auto 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  border: none;
+  border-radius: 20px 20px 0 0;
+  background: var(--card);
+  color: var(--text);
+}
+.switcher::backdrop { background: rgba(0, 0, 0, 0.5); }
+.switcher h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.25rem;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.switcher-tick { margin-left: auto; font-weight: 700; }
+.avatar-nobody { background: #8a8a8a; color: white; }
+
+/* The two tabs on Home share the width equally. */
+.home-tabs { flex-wrap: nowrap; }
+.home-tabs .chip { flex: 1; min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Theme settings on the member form */
 .hint { font-size: 0.9rem; font-weight: normal; margin: -0.4rem 0 0.75rem; }

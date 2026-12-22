@@ -1,12 +1,12 @@
 /*
-  theme.js — member themes and the "Who's here?" picker.
+  theme.js — member themes and the profile switcher ("Who's here?").
 
   How it works, in plain words:
     1. Each member can have a theme: a main colour (their "Colour" on the
        Members page) and a background (light, dark, follow the phone, or a
        colour they choose).
-    2. The "Who's here?" drop-down at the top of every page picks whose
-       theme to show.
+    2. The profile switcher ("Who's here?") at the top of every page picks
+       whose theme to show.
     3. The choice is saved in localStorage, a tiny notepad the browser keeps
        for this site. Unlike IndexedDB, localStorage can be read instantly,
        so the colours are ready before the page appears and it doesn't flash.
@@ -154,17 +154,36 @@ function memberHere() {
   return saved && saved.memberId ? saved.memberId : "";
 }
 
-// ---- The "Who's here?" picker ----
+// ---- The profile switcher ----
+// The round picture in the top bar of every page. Tapping it opens a list
+// of everyone, like switching accounts in a social media app. Whoever is
+// picked is "here": the app takes on their colours and font.
 
-// Build the drop-down and put it in the top bar. It's async because it
-// has to wait for the database to give us the list of members.
-async function buildThemePicker() {
+// Their profile picture in a circle, or their first letter on their colour.
+function buildAvatar(member) {
+  if (member.avatar) {
+    const img = document.createElement("img");
+    img.className = "avatar";
+    img.src = member.avatar;
+    img.alt = ""; // their name is always right beside it
+    return img;
+  }
+  const circle = document.createElement("span");
+  circle.className = "avatar";
+  const color = member.color || "#7c6cf0";
+  circle.style.background = color;
+  circle.style.color = readableTextOn(color);
+  // Array.from splits text into whole characters, so an emoji isn't cut in half.
+  circle.textContent = (Array.from(member.name)[0] || "?").toUpperCase();
+  circle.setAttribute("aria-hidden", "true");
+  return circle;
+}
+
+// Build the switcher and put it in the top bar. It's async because it has
+// to wait for the database to give us the list of members.
+async function buildSwitcher() {
   const bar = document.querySelector(".top-bar");
   if (!bar || typeof HubDB === "undefined") return;
-
-  // Remove an old picker if we're rebuilding it (after a member is saved).
-  const old = document.getElementById("theme-picker");
-  if (old) old.remove();
 
   const everyMember = await HubDB.getAll("members");
 
@@ -181,26 +200,6 @@ async function buildThemePicker() {
   });
   members.sort(function (a, b) { return a.name.localeCompare(b.name); });
 
-  // A <label> wrapping the <select> so screen readers announce its purpose.
-  const label = document.createElement("label");
-  label.id = "theme-picker";
-  label.className = "theme-picker";
-  const text = document.createElement("span");
-  text.textContent = "Who's here?";
-  const select = document.createElement("select");
-  label.append(text, select);
-
-  const everyone = document.createElement("option");
-  everyone.value = "";
-  everyone.textContent = "No one picked (grey)";
-  select.appendChild(everyone);
-  for (const member of members) {
-    const option = document.createElement("option");
-    option.value = member.id;
-    option.textContent = member.name; // textContent: safe for typed text
-    select.appendChild(option);
-  }
-
   // Keep the saved theme up to date: if the member changed their colours,
   // or was deleted, we only find out here.
   const saved = loadSavedTheme();
@@ -208,28 +207,94 @@ async function buildThemePicker() {
   const fresh = current ? themeFromMember(current) : null;
   saveTheme(fresh);
   applyTheme(pageTheme || fresh);
-  select.value = current ? current.id : "";
 
-  // When someone picks a name, switch to their theme straight away.
-  select.addEventListener("change", function () {
-    const member = members.find(function (m) { return m.id === select.value; });
-    const theme = member ? themeFromMember(member) : null;
-    linkedId = ""; // a new pick wins over the link we arrived by
-    saveTheme(theme);
-    applyTheme(pageTheme || theme);
+  // The button in the top bar: who's here now.
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "switcher-button";
+  button.className = "switcher-button";
+  const label = document.createElement("span");
+  label.textContent = current ? current.name : "Who's here?"; // textContent: safe for typed text
+  button.append(label);
+  if (current) button.prepend(buildAvatar(current));
+  button.setAttribute("aria-label", current ? current.name + " is here. Switch profile" : "Who's here? Pick a profile");
+
+  // The list. A <dialog> is the browser's built-in pop-up.
+  const dialog = document.createElement("dialog");
+  dialog.id = "switcher";
+  dialog.className = "switcher";
+  const title = document.createElement("h2");
+  title.textContent = "Who's here?";
+  dialog.appendChild(title);
+  for (const member of members) {
+    dialog.appendChild(buildSwitcherRow(buildAvatar(member), member.name, member === current, function () {
+      dialog.close();
+      switchTo(member);
+    }));
+  }
+  const nobody = document.createElement("span");
+  nobody.className = "avatar avatar-nobody";
+  nobody.textContent = "–";
+  nobody.setAttribute("aria-hidden", "true");
+  dialog.appendChild(buildSwitcherRow(nobody, "No one picked (grey)", !current, function () {
+    dialog.close();
+    switchTo(null);
+  }));
+
+  button.addEventListener("click", function () { dialog.showModal(); });
+  // A tap on the dimmed area counts as a tap on the dialog itself (not on
+  // anything inside it), so this closes it when you tap away.
+  dialog.addEventListener("click", function (event) {
+    if (event.target === dialog) dialog.close();
   });
 
-  bar.appendChild(label);
+  // Swap the new ones in, and any old ones out.
+  for (const id of ["switcher-button", "switcher"]) {
+    const old = document.getElementById(id);
+    if (old) old.remove();
+  }
+  bar.appendChild(button);
+  document.body.appendChild(dialog);
+}
+
+// One row in the list: picture, name, and a tick for whoever is here now.
+function buildSwitcherRow(picture, name, isCurrent, onPick) {
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "switcher-row";
+  const words = document.createElement("span");
+  words.textContent = name;
+  row.append(picture, words);
+  if (isCurrent) {
+    const tick = document.createElement("span");
+    tick.className = "switcher-tick";
+    tick.textContent = "✓";
+    row.appendChild(tick);
+    row.setAttribute("aria-current", "true"); // tells screen readers "this one"
+  }
+  row.addEventListener("click", onPick);
+  return row;
+}
+
+// Switch to a member, or to no one (null).
+async function switchTo(member) {
+  linkedId = ""; // a new pick wins over the link we arrived by
+  saveTheme(member ? themeFromMember(member) : null);
+  await buildSwitcher();
+  // Tell the rest of the page. Any file can listen for our own made-up
+  // event, "memberswitch"; event.detail is the new member's id (or "").
+  document.dispatchEvent(new CustomEvent("memberswitch", { detail: member ? member.id : "" }));
 }
 
 // Other files (members.js) call HubTheme.refresh() after a member is saved
-// or deleted, so the picker and colours update without reloading.
+// or deleted, so the switcher and colours update without reloading.
 const HubTheme = {
-  refresh: buildThemePicker,
+  refresh: buildSwitcher,
+  switchTo: switchTo,
   showOnPage: showOnPage,
   linkedMember: linkedMember,
   memberHere: memberHere,
 };
 
-// Wait until the whole page (and db.js) has loaded, then build the picker.
-document.addEventListener("DOMContentLoaded", buildThemePicker);
+// Wait until the whole page (and db.js) has loaded, then build the switcher.
+document.addEventListener("DOMContentLoaded", buildSwitcher);

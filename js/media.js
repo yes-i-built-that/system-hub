@@ -12,7 +12,7 @@
   One media record looks like this:
     {
       id: "3f2a…",
-      memberId: "…",          <- whose media it is
+      memberId: "…",          <- whose media it is ("collective" = everyone's)
       blob: (the file itself),
       type: "image/jpeg",     <- what kind of file
       name: "IMG_1234.jpg",   <- its original name
@@ -40,6 +40,9 @@
 */
 
 const MEDIA_STORE = "media";
+
+// Media that belongs to the whole system has this instead of a member's id.
+const COLLECTIVE_ID = "collective";
 
 // Photos are shrunk so their longest side is at most this many pixels.
 // 1600 still looks sharp full screen on a phone. For even smaller files,
