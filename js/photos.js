@@ -1,8 +1,9 @@
 /*
-  photos.js — small photo helpers shared by the Closet and the Inventory.
+  photos.js — small photo helpers shared by the Closet, the Inventory and
+  the member pages.
 
-  Two things live here, grouped in one object called HubPhotos (the same
-  idea as HubDB in db.js), so both pages use exactly the same code:
+  These live here, grouped in one object called HubPhotos (the same
+  idea as HubDB in db.js), so every page uses exactly the same code:
 
     HubPhotos.shrink(file)   makes a phone photo small enough to keep
     HubPhotos.view(src, alt) shows a photo big, on top of the page
@@ -23,29 +24,21 @@ const PHOTO_MAX_SIZE = 800;
 const HubPhotos = {
   // Shrink a photo the phone gave us (from an <input type="file">) and
   // return it as a data URL. It's a Promise, so use it with await.
-  shrink: function (file) {
+  // maxSize is optional: "= PHOTO_MAX_SIZE" is what's used if it's left out.
+  shrink: async function (file, maxSize = PHOTO_MAX_SIZE) {
+    const canvas = await drawSmaller(file, maxSize);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  },
+
+  // The same, but gives back a file (a "Blob") instead of text. Members'
+  // media uses this, because a Blob takes up a quarter less space than text.
+  shrinkToBlob: async function (file, maxSize) {
+    const canvas = await drawSmaller(file, maxSize);
     return new Promise(function (resolve, reject) {
-      // An "object URL" is a temporary address for the file, so an <img>
-      // can load it.
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = function () {
-        // Work out the new size, keeping the same shape.
-        const scale = Math.min(1, PHOTO_MAX_SIZE / Math.max(img.width, img.height));
-        // Draw the picture smaller on a hidden <canvas>, then save it as JPEG.
-        // 0.8 is the quality (0 to 1): good-looking but much smaller.
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url); // free the temporary address
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        reject(new Error("That file couldn't be opened as a picture."));
-      };
-      img.src = url;
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error("That picture couldn't be made smaller."));
+      }, "image/jpeg", 0.8);
     });
   },
 
@@ -96,3 +89,33 @@ const HubPhotos = {
     return button;
   },
 };
+
+// Draw a picture smaller on a hidden <canvas>, keeping its shape.
+// 0.8 (used above) is the JPEG quality, from 0 to 1: good-looking but
+// much smaller.
+function drawSmaller(file, maxSize) {
+  return new Promise(function (resolve, reject) {
+    // An "object URL" is a temporary address for the file, so an <img>
+    // can load it.
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const pen = canvas.getContext("2d");
+      // JPEGs can't be see-through. Without this, clear parts turn black.
+      pen.fillStyle = "white";
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url); // free the temporary address
+      resolve(canvas);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject(new Error("That file couldn't be opened as a picture."));
+    };
+    img.src = url;
+  });
+}

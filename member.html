@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/member.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings =====
+       manifest.json holds the app's name, icons and colours. -->
+  <link rel="manifest" href="manifest.json">
+  <!-- The colour of the phone's status bar area while the app is open. -->
+  <meta name="theme-color" content="#3a3a3a">
+  <!-- iPhones use these instead of (or as well as) the manifest. -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="members.html">← Members</a>
+  </header>
+
+  <!--
+    One page, used for every member. It's like a picture frame: the address
+    says whose picture to put in it (member.html#their-id), and member.js
+    reads that and fills in the empty boxes below.
+  -->
+  <main>
+    <p id="not-found" class="card" hidden>This member isn't here any more.
+      Go back to <a href="members.html">Members</a>.</p>
+
+    <div id="profile" hidden>
+      <!-- Banner, picture, name, pronouns, roles and buttons. -->
+      <section id="profile-head" class="profile-head"></section>
+
+      <!-- Three tabs, so only one part shows at a time. data-tab holds the
+           id of the section each button opens. -->
+      <nav class="chips profile-tabs" aria-label="Parts of this page">
+        <button type="button" class="chip" data-tab="about" aria-pressed="true">About</button>
+        <button type="button" class="chip" data-tab="things" aria-pressed="false">Things</button>
+        <button type="button" class="chip" data-tab="media" aria-pressed="false">Media</button>
+      </nav>
+
+      <section id="about"></section>
+
+      <!-- Their own lists, events, clothes and so on. Collective things
+           stay on the shared pages. -->
+      <section id="things" hidden></section>
+
+      <section id="media" hidden>
+        <div class="card">
+          <p id="media-size" class="muted"></p>
+          <div id="media-grid" class="media-grid"></div>
+
+          <div class="button-row" style="margin-top: 1rem">
+            <button type="button" id="add-media">Add photos, videos or audio</button>
+          </div>
+          <p class="muted">Photos are saved as smaller copies to save space.
+            Your originals stay in your camera roll. Videos and audio are
+            saved at full size, so a link is better for long ones.</p>
+
+          <!-- Saving a web address takes almost no space at all. -->
+          <details id="link-panel" class="link-panel">
+            <summary>Add a link instead</summary>
+            <p class="muted">For a photo, video or album that's kept online
+              (iCloud, Google Photos, YouTube…). Only the address is saved, so
+              it needs internet to open. Who else can see it depends on
+              its sharing settings on that site.</p>
+            <form id="link-form">
+              <label>
+                Link
+                <input type="url" name="url" required placeholder="https://…">
+              </label>
+              <label>
+                Name
+                <input type="text" name="caption" placeholder="e.g. Beach day album">
+              </label>
+              <label>
+                Small preview picture (optional)
+                <input type="file" name="preview" accept="image/*">
+              </label>
+              <button type="submit">Save link</button>
+            </form>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- A hidden file picker, opened by the "Add photos…" button.
+       accept= limits it to photos, videos and audio. "multiple" lets you
+       pick several at once. -->
+  <input type="file" id="media-input" accept="image/*,video/*,audio/*" multiple hidden>
+
+  <!-- The media viewer. A <dialog> is a box that pops up over the page;
+       member.js opens it with showModal() and closes it with close(). -->
+  <dialog id="media-viewer" class="media-viewer">
+    <div id="media-view-box" class="media-view-box"></div>
+    <p id="media-view-info" class="muted"></p>
+    <label>
+      Caption
+      <input type="text" id="media-caption" placeholder="optional">
+    </label>
+    <div class="button-row">
+      <button type="button" id="media-save">Save caption</button>
+      <button type="button" id="media-delete" class="danger">Delete</button>
+      <button type="button" id="media-close" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Scripts go at the end so the HTML above already exists when they run.
+       Order matters: member.js uses all the others, so it's last. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/event-dates.js"></script>
+  <script src="js/member-info.js"></script>
+  <script src="js/member.js"></script>
+</body>
+</html>

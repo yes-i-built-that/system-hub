@@ -21,6 +21,17 @@
 // The key (name) we save under in localStorage.
 const THEME_KEY = "system-hub-theme";
 
+// The font styles a member can choose. "css" is a list of fonts to try in
+// order: the phone uses the first one it has. They're all fonts phones
+// already come with, so nothing is downloaded.
+const FONTS = [
+  { id: "plain", label: "Plain", css: "" },
+  { id: "rounded", label: "Rounded", css: "ui-rounded, 'Arial Rounded MT Bold', Nunito, system-ui, sans-serif" },
+  { id: "serif", label: "Storybook", css: "ui-serif, Georgia, 'Times New Roman', serif" },
+  { id: "typewriter", label: "Typewriter", css: "ui-monospace, 'Courier New', monospace" },
+  { id: "handwritten", label: "Handwritten", css: "Noteworthy, 'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" },
+];
+
 // ---- Small colour helpers ----
 
 // Work out how bright a colour is, from 0 (black) to 1 (white).
@@ -42,7 +53,7 @@ function readableTextOn(hex) {
 
 // ---- Applying a theme ----
 
-// theme looks like { memberId, name, accent, mode, background },
+// theme looks like { memberId, name, accent, mode, background, font },
 // or is null for the plain grey default.
 function applyTheme(theme) {
   const root = document.documentElement; // the <html> element
@@ -50,7 +61,7 @@ function applyTheme(theme) {
 
   // Start clean: remove anything a previous theme set, so the grey
   // defaults from styles.css show through.
-  for (const name of ["--accent", "--on-accent", "--bg", "--card", "--text", "--muted"]) {
+  for (const name of ["--accent", "--on-accent", "--bg", "--card", "--text", "--muted", "--font"]) {
     style.removeProperty(name);
   }
   root.removeAttribute("data-mode");
@@ -59,6 +70,10 @@ function applyTheme(theme) {
     // The member's main colour, used for the top bar and buttons.
     style.setProperty("--accent", theme.accent);
     style.setProperty("--on-accent", readableTextOn(theme.accent));
+
+    // Their font style, if it isn't the plain one.
+    const font = FONTS.find(function (f) { return f.id === theme.font; });
+    if (font && font.css) style.setProperty("--font", font.css);
 
     if (theme.mode === "light" || theme.mode === "dark") {
       // styles.css has rules for [data-mode="dark"] and [data-mode="light"].
@@ -90,6 +105,7 @@ function themeFromMember(member) {
     accent: member.color || "#3a3a3a",
     mode: member.themeMode || "auto",
     background: member.themeBackground || "",
+    font: member.font || "plain",
   };
 }
 
@@ -110,6 +126,34 @@ function saveTheme(theme) {
 // Apply the saved theme right now, before the page is drawn.
 applyTheme(loadSavedTheme());
 
+// ---- Showing someone else's theme on one page ----
+// A member's own page is always drawn in THEIR colours, even while someone
+// else is picked in "Who's here?". member.js puts their theme in here.
+let pageTheme = null;
+
+function showOnPage(theme) {
+  pageTheme = theme;
+  applyTheme(theme);
+}
+
+// ---- Links that open a page on one member's things ----
+// A member's page links to, say, "lists.html#who=3f2a…". The part after the
+// # is called the "hash". We use it instead of "?who=" because browsers
+// never send the hash over the internet: it stays on the phone.
+let linkedId = location.hash.startsWith("#who=") ? decodeURIComponent(location.hash.slice(5)) : "";
+
+function linkedMember() {
+  return linkedId;
+}
+
+// Whose page are we acting as? The member from the link if there is one,
+// otherwise whoever is picked in "Who's here?", otherwise "".
+function memberHere() {
+  if (linkedId) return linkedId;
+  const saved = loadSavedTheme();
+  return saved && saved.memberId ? saved.memberId : "";
+}
+
 // ---- The "Who's here?" picker ----
 
 // Build the drop-down and put it in the top bar. It's async because it
@@ -122,7 +166,17 @@ async function buildThemePicker() {
   const old = document.getElementById("theme-picker");
   if (old) old.remove();
 
-  const members = (await HubDB.getAll("members")).filter(function (m) {
+  const everyMember = await HubDB.getAll("members");
+
+  // If we came from a member's page, "back" should go back there.
+  const linked = everyMember.find(function (m) { return m.id === linkedId; });
+  const back = document.querySelector(".back-link");
+  if (linked && back) {
+    back.href = "member.html#" + encodeURIComponent(linked.id);
+    back.textContent = "← " + linked.name;
+  }
+
+  const members = everyMember.filter(function (m) {
     return m.status !== "Fused" && m.status !== "Dormant";
   });
   members.sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -153,15 +207,16 @@ async function buildThemePicker() {
   const current = saved && members.find(function (m) { return m.id === saved.memberId; });
   const fresh = current ? themeFromMember(current) : null;
   saveTheme(fresh);
-  applyTheme(fresh);
+  applyTheme(pageTheme || fresh);
   select.value = current ? current.id : "";
 
   // When someone picks a name, switch to their theme straight away.
   select.addEventListener("change", function () {
     const member = members.find(function (m) { return m.id === select.value; });
     const theme = member ? themeFromMember(member) : null;
+    linkedId = ""; // a new pick wins over the link we arrived by
     saveTheme(theme);
-    applyTheme(theme);
+    applyTheme(pageTheme || theme);
   });
 
   bar.appendChild(label);
@@ -169,7 +224,12 @@ async function buildThemePicker() {
 
 // Other files (members.js) call HubTheme.refresh() after a member is saved
 // or deleted, so the picker and colours update without reloading.
-const HubTheme = { refresh: buildThemePicker };
+const HubTheme = {
+  refresh: buildThemePicker,
+  showOnPage: showOnPage,
+  linkedMember: linkedMember,
+  memberHere: memberHere,
+};
 
 // Wait until the whole page (and db.js) has loaded, then build the picker.
 document.addEventListener("DOMContentLoaded", buildThemePicker);

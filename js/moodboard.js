@@ -118,7 +118,10 @@ function buildWhoseTabs() {
     { id: "collective", label: "Collective" },
   ];
   for (const member of members) {
-    if (member.status === "Fused" || member.status === "Dormant") continue;
+    // Fused and dormant members are left out, unless we came here from
+    // that member's own page.
+    const away = member.status === "Fused" || member.status === "Dormant";
+    if (away && member.id !== currentWhose) continue;
     choices.push({ id: member.id, label: member.name });
   }
   for (const choice of choices) {
@@ -538,8 +541,7 @@ function startEditing(board) {
 
 // The member picked in "Who's here?" (saved by theme.js), or "".
 function whoIsHere() {
-  const saved = loadSavedTheme();
-  return saved && saved.memberId ? saved.memberId : "";
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 function resetForm() {
@@ -575,6 +577,8 @@ async function deleteBoard(board) {
 async function start() {
   members = await HubDB.getAll("members");
   members.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  // Arrived from a member's own page? Start on their boards.
+  if (findMember(HubTheme.linkedMember())) currentWhose = HubTheme.linkedMember();
   buildWhoseTabs();
   resetForm();
   renderBoards();

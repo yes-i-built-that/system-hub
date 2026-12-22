@@ -105,18 +105,15 @@ function memberName(id) {
 // the buttons and tick boxes, but their names still show on old items.
 function activeMembers() {
   return members.filter(function (m) {
+    // The exception: we came here from that member's own page.
+    if (m.id === HubTheme.linkedMember()) return true;
     return m.status !== "Fused" && m.status !== "Dormant";
   });
 }
 
 // Whoever is picked in "Who's here?" (saved by theme.js).
 function whoIsHere() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("system-hub-theme"));
-    return saved ? saved.memberId : "";
-  } catch (error) {
-    return "";
-  }
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 // ---- Building the buttons and the form's choices ----

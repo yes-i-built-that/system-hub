@@ -99,17 +99,15 @@ function energyLabel(id) {
 // Members who can be given items: everyone except fused members.
 // (Dormant members are included; they might still have a wishlist.)
 function activeMembers() {
-  return members.filter(function (m) { return m.status !== "Fused"; });
+  return members.filter(function (m) {
+    // Fused members are kept if we came here from their own page.
+    return m.status !== "Fused" || m.id === HubTheme.linkedMember();
+  });
 }
 
 // Whoever is picked in "Who's here?" (saved by theme.js), or "".
 function whoIsHere() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("system-hub-theme"));
-    return saved ? saved.memberId : "";
-  } catch (error) {
-    return "";
-  }
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 // Today's date as "YYYY-MM-DD" in the phone's own time zone, the same

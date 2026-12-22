@@ -30,6 +30,10 @@
   </header>
 
   <main>
+    <!-- Filled in by js/home.js when someone is picked in "Who's here?":
+         their picture and a link to their own page. -->
+    <a id="my-page" class="menu-item my-page" hidden></a>
+
     <p class="intro">Welcome home. Pick a section.</p>
 
     <!-- The home page is just a menu of links. Sections we haven't built yet are greyed out. -->
@@ -48,5 +52,7 @@
   <script src="js/app.js"></script>
   <!-- db.js is needed here too, so the "Who's here?" picker can list members. -->
   <script src="js/db.js"></script>
+  <script src="js/member-info.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

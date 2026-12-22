@@ -156,12 +156,7 @@ function makeOption(value, text) {
 
 // Whoever is picked in "Who's here?" (theme.js saves it in localStorage).
 function whoIsHere() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("system-hub-theme"));
-    return saved ? saved.memberId : "";
-  } catch (error) {
-    return "";
-  }
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 // ---- Type buttons and the form's drop-down ----
@@ -481,6 +476,8 @@ async function start() {
   buildMemberBoxes();
   resetForm();
   updateHereFilter();
+  // Arrived from a member's own page? Tick "Only show plans for…" for them.
+  if (HubTheme.linkedMember() && !hereFilter.hidden) hereOnly.checked = true;
   renderSupport();
 }
 

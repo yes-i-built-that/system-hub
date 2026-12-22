@@ -137,7 +137,9 @@ function buildWhoseTabs() {
   for (const member of members) {
     // Fused and dormant members are left out to keep the row short.
     // Their clothes still show under "Everyone's".
-    if (member.status === "Fused" || member.status === "Dormant") continue;
+    // (Unless we came here from that member's own page.)
+    const away = member.status === "Fused" || member.status === "Dormant";
+    if (away && member.id !== currentWhose) continue;
     choices.push({ id: member.id, label: member.name });
   }
   for (const choice of choices) {
@@ -543,8 +545,7 @@ function startEditing(item) {
 // The member picked in "Who's here?" (theme.js saves it), or "".
 // New items start as theirs, which saves a tap.
 function whoIsHere() {
-  const saved = loadSavedTheme();
-  return saved && saved.memberId ? saved.memberId : "";
+  return HubTheme.memberHere(); // in js/theme.js
 }
 
 // Put the form back to "add" mode.
@@ -582,6 +583,8 @@ async function deleteItem(item) {
 async function start() {
   members = await HubDB.getAll("members");
   members.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  // Arrived from a member's own page? Start on their clothes.
+  if (findMember(HubTheme.linkedMember())) currentWhose = HubTheme.linkedMember();
   buildWhoseTabs();
   buildCategoryTabs();
   resetForm();
