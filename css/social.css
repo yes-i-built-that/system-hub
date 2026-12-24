@@ -1,0 +1,142 @@
+/*
+  social.css — styles used only on the Chat and Notes pages.
+
+  Everything shared (colours, buttons, cards, chips) is in styles.css,
+  which both pages load first. This file only adds what's new here.
+*/
+
+/* A button with no background, for small things like × and ⋯. */
+button.plain { background: none; color: inherit; min-width: 44px; padding: 0.25rem; font-size: 1.3rem; }
+
+/* "Writing as Ash": small, but still easy to tap. */
+.writing-as {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.25rem 0;
+  background: none;
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+.writing-as .avatar { width: 1.6rem; height: 1.6rem; font-size: 0.85rem; }
+
+/* Photos have a fixed height, so the page doesn't jump while they load. */
+.social-photo { display: block; width: 14rem; max-width: 100%; height: 11rem; padding: 0; overflow: hidden; background: none; }
+.social-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ===== The list of chats ===== */
+.chat-rows { list-style: none; padding: 0; margin: 0 0 1rem; }
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+}
+.chat-row-words { flex: 1; min-width: 0; }
+.chat-row p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-row-title { font-weight: 600; }
+.chat-row-preview { font-size: 0.9rem; }
+.chat-row .badge { flex: none; }
+.group-avatar { background: var(--accent); }
+
+/* ===== One open chat ===== */
+/* The top bar stays put, so "back" and the switcher are always in reach. */
+.in-room .top-bar { position: sticky; top: 0; z-index: 2; flex-wrap: nowrap; }
+.in-room .top-bar h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.in-room .back-link { white-space: nowrap; }
+.in-room .switcher-button { max-width: 45%; }
+.in-room main { padding-bottom: 0; }
+
+.room-info { text-align: center; font-size: 0.9rem; }
+.room-info p { margin: 0 0 0.5rem; }
+.room-info .button-row { justify-content: center; }
+#earlier-button { display: block; margin: 0.75rem auto; }
+
+.messages { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.divider { margin: 1rem 0 0.5rem; text-align: center; font-size: 0.85rem; color: var(--muted); }
+/* The "New" line has a stripe on each side of its words. */
+#new-line { display: flex; align-items: center; gap: 0.6rem; color: var(--text); font-weight: 600; }
+#new-line::before, #new-line::after { content: ""; flex: 1; height: 2px; background: var(--accent); }
+
+.message { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.75rem; }
+.message.together { margin-top: 0.2rem; }
+.message .avatar { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; }
+/* Later messages in a run keep the space, but not the picture. */
+.message.together .avatar { visibility: hidden; height: 0; }
+.message-body { min-width: 0; max-width: 85%; }
+.message-meta { margin: 0 0 0.15rem; font-size: 0.85rem; color: var(--muted); }
+.bubble-row { display: flex; align-items: center; }
+.bubble {
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px 16px 16px 16px;
+  background: var(--card);
+}
+.message-text, .note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-text a, .note-text a { color: inherit; }
+.bubble .social-photo { margin: 0.1rem 0 0.3rem; }
+.bubble-row .plain { flex: none; color: var(--muted); }
+
+/* Your own messages: on the right, in your colour. */
+.message.mine { justify-content: flex-end; }
+.mine .message-meta { text-align: right; }
+.mine .bubble-row { flex-direction: row-reverse; }
+.mine .bubble { background: var(--accent); color: var(--on-accent); border-radius: 16px 4px 16px 16px; }
+
+/* The message being replied to, shortened to two lines. */
+.quote {
+  margin: 0 0 0.35rem;
+  padding-left: 0.5rem;
+  border-left: 3px solid currentColor;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Reactions under a message */
+.reactions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.25rem; }
+.mine .reactions { justify-content: flex-end; }
+.reaction { min-height: 36px; padding: 0.1rem 0.6rem; border: 1px solid var(--muted); border-radius: 999px; background: var(--card); color: var(--text); font-size: 0.95rem; }
+.reaction[aria-pressed="true"] { border: 2px solid var(--accent); }
+.reaction:disabled { opacity: 1; }
+.reaction-picker { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+.reaction-picker .plain { min-width: 48px; min-height: 48px; font-size: 1.7rem; }
+.reaction-picker [aria-pressed="true"] { background: var(--bg); outline: 2px solid var(--accent); }
+
+/* ===== The writing box ===== */
+/* "sticky" keeps it at the bottom of the screen while messages scroll. */
+.composer {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -1rem;
+  padding: 0.25rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--muted);
+}
+.composer-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.composer textarea { flex: 1; min-width: 0; margin: 0; max-height: 9rem; min-height: 46px; resize: none; background: var(--card); }
+.reply-bar { display: flex; align-items: center; gap: 0.5rem; padding-top: 0.25rem; font-size: 0.9rem; }
+.reply-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reply-bar img { width: 4rem; height: 4rem; object-fit: cover; border-radius: 8px; }
+
+/* ===== Notes ===== */
+.note-list { list-style: none; padding: 0; margin: 0; }
+.note { margin-bottom: 0.9rem; border-left: 6px solid var(--muted); }  /* notes.js sets the writer's colour */
+.note-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.note-top > div { flex: 1; min-width: 0; }
+.note-top p { margin: 0; overflow-wrap: anywhere; }
+.note-names { font-weight: 600; }
+.note-time { font-size: 0.85rem; }
+.note-content .social-photo { margin-bottom: 0.5rem; }
+.note .badge { background: var(--accent); }
+.note .button-row { margin-top: 0.6rem; }

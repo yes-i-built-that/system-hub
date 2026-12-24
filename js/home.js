@@ -33,8 +33,20 @@ function pickTab(tab) {
 mineTab.addEventListener("click", function () { pickTab("mine"); });
 collectiveTab.addEventListener("click", function () { pickTab("collective"); });
 
+// Put "3 new" next to Chat and Notes, in both tabs. Every badge says what
+// it counts with data-new="chat" or data-new="notes" in index.html.
+async function renderBadges(id) {
+  const counts = await HubSocial.countNew(id);
+  for (const badge of document.querySelectorAll("[data-new]")) {
+    const count = counts[badge.dataset.new];
+    badge.hidden = count === 0;
+    badge.textContent = count + " new";
+  }
+}
+
 async function renderHome() {
   const id = HubTheme.memberHere();
+  renderBadges(id);
   const saved = id ? await HubDB.get("members", id) : null;
   homeTabs.hidden = !saved;
   if (!saved) {

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/social.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" id="back-link" href="index.html">← Home</a>
+    <h1 id="page-title">Chat</h1>
+  </header>
+
+  <!--
+    This page has two "screens" and shows one at a time:
+      #chat-list  every chat, like the first screen of a messaging app
+      #room       one open chat, with its messages and the writing box
+    chat.js looks at the address to decide: "chat.html" is the list, and
+    "chat.html#chat=everyone" is a room. So the phone's back button works.
+  -->
+  <main>
+    <section id="chat-list">
+      <p class="intro">A place to hang out together. Messages wait here until
+        the others are around to read them.</p>
+
+      <ul id="my-chats" class="chat-rows"></ul>
+
+      <!-- Chats the person here isn't part of, folded away. -->
+      <details id="other-chats-box" hidden>
+        <summary>Chats between others</summary>
+        <ul id="other-chats" class="chat-rows"></ul>
+      </details>
+
+      <details id="chat-form-box" class="card">
+        <summary id="chat-form-title">Start a chat with some of us</summary>
+        <form id="chat-form">
+          <!-- Empty when starting a chat; holds its id when editing. -->
+          <input type="hidden" name="id">
+          <fieldset>
+            <legend>Who's in it?</legend>
+            <div id="chat-member-boxes" class="check-grid"></div>
+          </fieldset>
+          <label>
+            Chat name (optional)
+            <input type="text" name="title" maxlength="60" placeholder="e.g. Movie night plans">
+          </label>
+          <p class="hint muted">Smaller chats are kept separate, but not
+            locked. Anyone using this phone can open them.</p>
+          <div class="button-row">
+            <button type="submit" id="chat-save">Start chat</button>
+            <button type="button" id="chat-cancel" class="secondary" hidden>Cancel</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section id="room" hidden>
+      <div class="room-info">
+        <p id="room-members" class="muted"></p>
+        <div id="room-buttons" class="button-row"></div>
+      </div>
+
+      <button type="button" id="earlier-button" class="secondary" hidden>Show earlier messages</button>
+      <!-- chat.js fills this in, oldest message first. -->
+      <ol id="messages" class="messages"></ol>
+      <p id="room-empty" class="muted" hidden>Nothing here yet. Say hi!</p>
+
+      <!-- Shown instead of the writing box when you can't write here. -->
+      <p id="cannot-write" class="card" hidden></p>
+
+      <!-- The writing box. It stays at the bottom while messages scroll. -->
+      <form id="composer" class="composer">
+        <div id="reply-bar" class="reply-bar" hidden>
+          <span id="reply-text"></span>
+          <button type="button" id="reply-cancel" class="plain" aria-label="Don't reply to that message">×</button>
+        </div>
+        <div id="photo-bar" class="reply-bar" hidden>
+          <img id="photo-preview" alt="Photo to send">
+          <button type="button" id="photo-cancel" class="plain" aria-label="Remove the photo">×</button>
+        </div>
+        <button type="button" id="writing-as" class="writing-as"></button>
+        <div class="composer-row">
+          <!-- The real file box is hidden; the camera button "clicks" it. -->
+          <input type="file" id="photo-input" accept="image/*" hidden>
+          <button type="button" id="photo-button" class="secondary" aria-label="Add a photo">📷</button>
+          <textarea id="message-text" rows="1" placeholder="Message" aria-label="Message"></textarea>
+          <button type="submit" id="send-button">Send</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Slides up when you tap ⋯ on a message: reactions, Reply, Delete. -->
+  <dialog id="message-menu" class="switcher" aria-label="Message options"></dialog>
+
+  <!-- Order matters: the shared files first, then the code that uses them. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/member-info.js"></script>
+  <script src="js/links.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
