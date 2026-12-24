@@ -42,6 +42,11 @@
     <!-- The individual tab. -->
     <section id="mine" hidden>
       <a id="my-page" class="menu-item my-page"></a>
+      <!-- Chat and Notes, with a count of what's new for them. -->
+      <nav class="menu social-menu" aria-label="Chat and notes">
+        <a class="menu-item" href="chat.html">Chat <span class="badge" data-new="chat" hidden></span></a>
+        <a class="menu-item" href="notes.html">Notes <span class="badge" data-new="notes" hidden></span></a>
+      </nav>
       <div id="my-things"></div>
     </section>
 
@@ -52,6 +57,8 @@
     <!-- The home page is just a menu of links. -->
     <nav class="menu">
       <a class="menu-item" href="members.html">Members</a>
+      <a class="menu-item" href="chat.html">Chat <span class="badge" data-new="chat" hidden></span></a>
+      <a class="menu-item" href="notes.html">Notes <span class="badge" data-new="notes" hidden></span></a>
       <a class="menu-item" href="lists.html">Lists</a>
       <a class="menu-item" href="calendar.html">Calendar</a>
       <a class="menu-item" href="closet.html">Closet</a>
@@ -71,6 +78,8 @@
   <!-- These two build the cards in the individual tab. -->
   <script src="js/event-dates.js"></script>
   <script src="js/things.js"></script>
+  <!-- social.js counts the new chat messages and notes. -->
+  <script src="js/social.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes · The Void Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/social.css">
+  <!-- theme.js runs here in the <head>, before the page is drawn, so the
+       chosen member's colours are ready straight away (no flash of grey). -->
+  <script src="js/theme.js"></script>
+
+  <!-- ===== Home Screen app settings (same on every page) ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a3a3a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="The Void Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Notes</h1>
+  </header>
+
+  <main>
+    <p class="intro">Leave a note for one of us, a few of us, or everyone.
+      It waits here until they tick that they've read it.</p>
+
+    <!-- Which notes to show. notes.js makes these buttons. -->
+    <nav id="note-tabs" class="chips" aria-label="Which notes"></nav>
+
+    <ul id="note-list" class="note-list"></ul>
+    <p id="empty-message" class="muted" hidden></p>
+
+    <!-- Notes the person here has already read, folded away. -->
+    <details id="read-box" hidden>
+      <summary id="read-title"></summary>
+      <ul id="read-list" class="note-list"></ul>
+    </details>
+
+    <details id="form-box" class="card">
+      <summary id="form-title">Leave a note</summary>
+      <form id="note-form">
+        <!-- Empty when adding; holds the note's id when editing. -->
+        <input type="hidden" name="id">
+        <button type="button" id="writing-as" class="writing-as"></button>
+
+        <fieldset>
+          <legend>Who is it for?</legend>
+          <label class="check">
+            <input type="checkbox" name="everyone">
+            Everyone
+          </label>
+          <div id="to-boxes" class="check-grid"></div>
+          <p class="hint muted">Notes are sorted by who they're for, but not
+            locked. Anyone using this phone can open them.</p>
+        </fieldset>
+
+        <label>
+          Note
+          <textarea name="text" rows="5" placeholder="What would you like them to know?"></textarea>
+        </label>
+
+        <div class="field">
+          <label for="photo-input" class="field-label">Photo (optional)</label>
+          <input type="file" id="photo-input" accept="image/*">
+          <div id="photo-preview-row" class="photo-preview-row" hidden>
+            <img id="photo-preview" class="thumb" alt="Photo for this note">
+            <button type="button" id="remove-photo" class="secondary">Remove photo</button>
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="pinned">
+          Pin to the top (stays there even after it's read)
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Leave note</button>
+          <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <!-- Order matters: the shared files first, then the code that uses them. -->
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/member-info.js"></script>
+  <script src="js/links.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/notes.js"></script>
+</body>
+</html>

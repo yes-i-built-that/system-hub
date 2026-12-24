@@ -8,6 +8,8 @@ system-hub/
 ├── members.html    The Members list, and the form to add or edit someone
 ├── member.html     One member's own page (used for every member)
 ├── media.html      Everyone's photos, videos, audio and links in one place
+├── chat.html       Chat: the group chat, and smaller chats between some of us
+├── notes.html      Notes left for one member, several, or everyone
 ├── backup.html     Make a backup file, or load one back in
 ├── library.html    The Library: glossary, guides, grounding, lore, resources
 ├── lists.html      Lists: to-do, shopping, wishlist, packing, chores
@@ -15,6 +17,7 @@ system-hub/
 ├── css/
 │   ├── styles.css  One stylesheet shared by every page
 │   ├── member.css  Extra styles only a member's own page uses
+│   ├── social.css  Extra styles only the Chat and Notes pages use
 │   ├── lists.css   Extra styles only the Lists page uses
 │   └── calendar.css  Extra styles only the Calendar page uses
 ├── manifest.json   The app's name, icons and colours for the Home Screen
@@ -30,6 +33,10 @@ system-hub/
 │   ├── gallery.js  The media grid and viewer (their page and the Media page)
 │   ├── media-page.js  Whose media the Media page shows
 │   ├── event-dates.js  Working out which days events land on (shared)
+│   ├── chat.js     The code that makes the Chat page work
+│   ├── notes.js    The code that makes the Notes page work
+│   ├── social.js   What Chat, Notes and Home share (who's who, what's new)
+│   ├── links.js    Turns web addresses in typed text into links (shared)
 │   ├── backup.js   The code that makes the Backup page work
 │   ├── library.js  The code that makes the Library page work
 │   ├── library-starters.js  The starter pages the Library begins with
@@ -616,6 +623,63 @@ A phone photo can be 2 to 5 MB, which adds up. Two things help:
 **Why can't it link to the camera roll?** Phones don't let websites do that.
 When you pick a photo, the browser hands the app a copy, never the photo's
 place in the Photos app.
+
+## Chat and Notes
+
+Two ways to talk to each other. **Chat** is for hanging out: quick, casual,
+and it scrolls away. **Notes** are for things that shouldn't get lost: they
+stay until the person says they've read them. Both are on Home, with a
+badge like "3 new" for whoever is here.
+
+**They're separate, not secret.** The app has no lock, so anyone using this
+phone can open any chat or note. Smaller chats and personal notes are folded
+away from people they aren't for, as a courtesy. Backup files include them too.
+
+### Chat
+
+- **Everyone** is the group chat. It's always there, and new members are in
+  it automatically.
+- **Start a chat with some of us** makes a smaller one for two or more
+  members. Only they can write in it.
+- **Who's writing** is whoever is picked in the profile switcher. It says
+  "Writing as Ash" above the message box; tap that to switch. In the group
+  chat you can also write with no one picked, and it's marked "Unsigned".
+- **⋯** beside a message: react, reply, or delete (your own and unsigned ones).
+- **📷** adds a photo, shrunk to 1000 pixels before it's saved.
+- **"New since you were last here"** shows where you left off. Opening a chat
+  marks it as read for the person who's picked, and nobody else.
+- A half-written message is kept if someone switches or the app closes.
+
+### Notes
+
+- Tick **Everyone**, or one or more names. A note can have a photo.
+- **I've read this** is a button on purpose. Just opening the page doesn't
+  count, so a note isn't missed because of a quick switch. The note then
+  shows "Read by Ash", so the writer knows it arrived.
+- **Pin** keeps a note at the top even after it's read.
+- Changing a note's words or photo makes it new again for everyone.
+
+### New things this step teaches
+
+- **"Sending" is just saving.** `chat.js` puts a message in the database with
+  the writer's id and the time. "Receiving" is reading the database later.
+- **Three stores at once.** `DB_VERSION` went to 10 and adds `chats`,
+  `messages` and `notes`. Each message has a `chatId` saying which chat it's
+  in, the same way list items have a `list`.
+- **What counts as new?** Each chat keeps a `lastRead` time for every member.
+  A message is new for Ash if someone else sent it after Ash's time. See
+  `newMessages()` in `social.js`.
+- **Two screens in one page.** `chat.html` is the list and
+  `chat.html#chat=…` is one chat. The browser sends a `hashchange` event when
+  that part changes, so the phone's back button works by itself.
+- **`position: sticky`** in `social.css` keeps the message box at the bottom
+  while the messages scroll.
+- **A `Map`** is a lookup table. `people.get(id)` finds a member straight away
+  instead of searching a list every time.
+- **Drawing only some of it.** The chat shows the latest 60 messages, and
+  "Show earlier messages" adds more, so a long chat stays quick.
+- **Easy things to change:** `REACTIONS` at the top of `chat.js` is the list
+  of emoji. Swap in your own.
 
 ## Try it yourself
 

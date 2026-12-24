@@ -26,7 +26,8 @@ const DB_NAME = "system-hub";
 //   7 = inventory (added with the Inventory page)
 //   8 = moodboards (added with the Closet's aesthetic moodboards)
 //   9 = media (photos, videos and audio for members)
-const DB_VERSION = 9;
+//  10 = chats, messages and notes (added with the Chat and Notes pages)
+const DB_VERSION = 10;
 
 // Open (or create) the database. Returns a Promise that gives back the db.
 function openDB() {
@@ -72,6 +73,14 @@ function openDB() {
       // Version 9: members' photos, videos and audio (see js/media.js).
       if (!db.objectStoreNames.contains("media")) {
         db.createObjectStore("media", { keyPath: "id" });
+      }
+      // Version 10: three drawers at once. "chats" is the list of chats,
+      // "messages" is everything said in them, and "notes" is for notes
+      // left for each other (see js/social.js).
+      for (const name of ["chats", "messages", "notes"]) {
+        if (!db.objectStoreNames.contains(name)) {
+          db.createObjectStore(name, { keyPath: "id" });
+        }
       }
       // Later: if (!db.objectStoreNames.contains("something")) { ... }
     };

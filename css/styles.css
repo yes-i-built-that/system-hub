@@ -478,3 +478,16 @@ input[type="number"] {
 /* Inventory cards: photo on the left, everything else on the right. */
 .inventory-item { display: flex; gap: 0.75rem; align-items: flex-start; }
 .item-info { flex: 1; min-width: 0; }   /* min-width: 0 lets long names wrap */
+
+/* ===== "3 new" badges on Home (Chat and Notes) ===== */
+.badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85rem;
+}
+/* Chat and Notes sit side by side in the individual tab. */
+.social-menu { grid-template-columns: 1fr 1fr; margin-bottom: 1rem; }
